@@ -82,9 +82,10 @@ const stays = [
     description: "Lend a hand in the garden and with outdoor projects.",
   },
   {
-    id: "40634", title: "Worldpackers listing #40634", place: "", country: "United States notice", outside: true,
+    id: "40634", title: "An organic farm in Alaska", place: "Palmer, Alaska", country: "United States", outside: true,
     url: "https://www.worldpackers.com/positions/40634?source=web_discover_ab_full",
-    description: "Worldpackers shows a U.S. visa notice before the listing. Host details are unverified.",
+    type: "Farm", pairs: true,
+    description: "Help grow vegetables on an organic farm near Palmer.",
   },
   {
     id: "44793", title: "A family ranch near Tuxpan", place: "Tuxpan, Veracruz", country: "Mexico", outside: true,

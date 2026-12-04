@@ -7,6 +7,7 @@ const europeanStays = stays.filter((stay) => !stay.outside);
 const otherStays = stays.filter((stay) => stay.outside);
 const countries = [...new Set(europeanStays.map((stay) => stay.country))].sort();
 const saved = readShortlist();
+const expandedStays = new Set();
 
 function element(tag, className = "", text = "") {
   const node = document.createElement(tag);
@@ -70,13 +71,90 @@ function makeStayCard(stay) {
   item.append(heading, makeSaveButton(stay), detail);
   if (stay.type) {
     const terms = element("ul", "stay-terms");
-    for (const text of [stay.type, `${stay.minimum} minimum`, stay.pairs ? "Pairs welcome" : "Solo only"]) {
+    const termsText = [stay.type, stay.minimum && `${stay.minimum} minimum`, stay.pairs ? "Pairs welcome" : "Solo only"];
+    for (const text of termsText.filter(Boolean)) {
       terms.append(element("li", "", text));
     }
     if (stay.fee) terms.append(element("li", "host-fee", `${stay.fee} host fee`));
     item.append(terms);
   }
+  if (layout === "postcards") {
+    item.id = `stay-${stay.id}`;
+    item.append(makeStayDetails(stay));
+  }
   return item;
+}
+
+function makeStayDetails(stay) {
+  const data = stayDetails[stay.id];
+  const descriptionUrl = data?.descriptionUrl || listingUrl(stay);
+  const details = element("details", "stay-details");
+  details.dataset.stayDetails = stay.id;
+  details.open = expandedStays.has(stay.id);
+  const summary = element("summary", "stay-details-summary");
+  const label = element("span", "", "Stay details");
+  label.append(element("span", "visually-hidden", ` for ${stay.title}`));
+  summary.append(label);
+  const reviewType = data?.externalReviews ? "external reviews" : data?.reviewCount === 1 ? "review" : "reviews";
+  if (data?.rating != null && data.reviewCount > 0) {
+    summary.append(element("span", "stay-rating", `${data.rating.toFixed(1)}/5 · ${data.reviewCount} ${reviewType}`));
+  }
+  details.append(summary);
+
+  const body = element("div", "stay-details-body");
+  if (!data) {
+    body.append(element("p", "", "Details are available on Worldpackers."));
+  } else {
+    body.append(element("h4", "", "From the listing"));
+    if (data.excerpt) {
+      const quote = element("blockquote", "stay-excerpt");
+      quote.cite = descriptionUrl;
+      quote.append(element("p", "", `“${data.excerpt}”`));
+      body.append(quote);
+    }
+    if (data.overview) body.append(element("p", "", data.overview));
+
+    const length = stay.minimum && (data.maximum ? `${stay.minimum} minimum, up to ${data.maximum}` : `${stay.minimum} minimum`);
+    const daysOff = data.daysOff != null ? `${data.daysOff} per week` : "";
+    const facts = [
+      ["Work", data.work], ["Stay length", length], ["Days off", daysOff],
+      ["Lodging", data.lodging], ["Meals", data.meals], ["Host fee", stay.fee],
+      ["Requirements", data.requirements], ["Other details", data.extras],
+    ];
+    const factsList = element("dl", "stay-facts");
+    for (const [name, value] of facts) {
+      if (!value?.length) continue;
+      const fact = element("div");
+      const definition = element("dd");
+      if (Array.isArray(value)) {
+        const items = element("ul", "stay-requirements");
+        for (const requirement of value) items.append(element("li", "", requirement));
+        definition.append(items);
+      } else {
+        definition.textContent = value;
+      }
+      fact.append(element("dt", "", name), definition);
+      factsList.append(fact);
+    }
+    if (factsList.childElementCount) body.append(factsList);
+
+    if (data.reviewHighlights?.length) {
+      body.append(element("h4", "", "Review highlights"));
+      const reviews = element("ul", "stay-reviews");
+      for (const highlight of data.reviewHighlights) reviews.append(element("li", "", highlight));
+      body.append(reviews);
+    }
+  }
+
+  const links = element("p", "stay-source-links");
+  const descriptionLabel = data?.reviewsOnListing ? "Read full description and reviews" : data?.excerpt ? "Read full description" : "Open original listing";
+  links.append(externalLink(descriptionLabel, descriptionUrl));
+  if (data?.reviewCount > 0 && !data.externalReviews && !data.reviewsOnListing) {
+    links.append(externalLink("Read all reviews", `https://www.worldpackers.com/positions/${stay.id}/reviews`));
+  }
+  body.append(links);
+  details.append(body);
+  return details;
 }
 
 function makeStayTable(items) {
@@ -171,6 +249,10 @@ function normalize(text) {
 }
 
 function renderStays() {
+  for (const details of staysSection.querySelectorAll("[data-stay-details]")) {
+    if (details.open) expandedStays.add(details.dataset.stayDetails);
+    else expandedStays.delete(details.dataset.stayDetails);
+  }
   const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
   const selectedCountry = country.value;
   const onlySaved = shortlist.getAttribute("aria-pressed") === "true";
@@ -180,7 +262,8 @@ function renderStays() {
     if (onlySaved && !saved.has(stay.id)) return false;
     if (selectedCountry === "outside" && !stay.outside) return false;
     if (selectedCountry && selectedCountry !== "outside" && selectedCountry !== stay.country) return false;
-    const searchable = normalize([stay.title, stay.place, stay.country, stay.type, stay.description].join(" "));
+    const extra = layout === "postcards" ? stayDetails[stay.id] : null;
+    const searchable = normalize([stay.title, stay.place, stay.country, stay.type, stay.description, extra?.overview, extra?.work, extra?.lodging, extra?.meals].join(" "));
     return words.every((word) => searchable.includes(word));
   }
 
@@ -288,22 +371,61 @@ if (map) {
 }
 
 const ideas = document.querySelector("[data-destinations]");
-for (const [index, place] of destinations.entries()) {
-  const item = element("article", "destination");
-  if (layout === "postcards") {
+if (layout === "postcards") {
+  for (const [index, place] of stayPostcards.entries()) {
+    const stay = europeanStays.find((item) => item.id === place.id);
+    if (!stay) continue;
+    const item = element("article", "destination");
     const image = element("img", "destination-image");
     image.src = new URL(place.photo, assets);
     image.alt = place.alt;
     if (index === 0) image.fetchPriority = "high";
-    item.append(image);
+    const copy = element("div", "destination-copy");
+    const heading = element("h3");
+    const link = element("a", "", place.name);
+    link.href = `#stay-${stay.id}`;
+    link.setAttribute("aria-label", `${place.name}, see Worldpackers stay details`);
+    link.addEventListener("click", (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+      revealLinkedStay(true);
+    });
+    heading.append(link);
+    copy.append(heading, element("p", "destination-country", place.region), element("p", "destination-note", stay.title));
+    item.append(image, copy);
+    ideas.append(item);
   }
-  const copy = element("div", "destination-copy");
-  const heading = element("h3");
-  const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.map)}`;
-  heading.append(externalLink(place.name, url));
-  copy.append(heading, element("p", "destination-country", place.country), element("p", "destination-note", place.description));
-  item.append(copy);
-  ideas.append(item);
+  window.addEventListener("hashchange", () => revealLinkedStay());
+} else {
+  for (const place of destinations) {
+    const item = element("article", "destination");
+    const copy = element("div", "destination-copy");
+    const heading = element("h3");
+    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.map)}`;
+    heading.append(externalLink(place.name, url));
+    copy.append(heading, element("p", "destination-country", place.country), element("p", "destination-note", place.description));
+    item.append(copy);
+    ideas.append(item);
+  }
+}
+
+function revealLinkedStay(moveFocus = false) {
+  const id = /^#stay-(\d+)$/.exec(location.hash)?.[1];
+  if (!id || !stays.some((stay) => stay.id === id)) return;
+  let card = document.getElementById(`stay-${id}`);
+  if (!card) {
+    search.value = "";
+    country.value = "";
+    shortlist.setAttribute("aria-pressed", "false");
+    renderStays();
+    card = document.getElementById(`stay-${id}`);
+  }
+  if (outside.contains(card)) outside.open = true;
+  const details = card.querySelector(".stay-details");
+  details.open = true;
+  card.scrollIntoView({ block: "start" });
+  if (moveFocus) details.querySelector("summary").focus({ preventScroll: true });
 }
 
 const decisionArea = document.querySelector("[data-decisions]");
@@ -376,4 +498,5 @@ share.addEventListener("keydown", (event) => {
 });
 
 renderStays();
+if (layout === "postcards") revealLinkedStay();
 updateShare();
