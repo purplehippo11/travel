@@ -100,6 +100,7 @@ const stayDetails = {
     ]
   },
   "68369": {
+    "planningNote": "Check your group’s fit with the host. The August description seeks one young woman for the full month.",
     "excerpt": "We need help in various activities depending on the weather and the seasons.",
     "overview": "Work with Philippe and Valérie on their farm in the hills and help maintain two vacation rentals. Assignments depend on the season and weather.",
     "work": "25 hours per week on farming, gardening and cleaning. Jobs can include cutting wood, tending to the llama and keeping the grounds and cabins in shape.",
