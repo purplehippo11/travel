@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Travel ideas and Worldpackers stays for our summer 2027 Europe trip.">
+  <meta name="theme-color" content="#eaf4ef">
+  <title>Europe 2027 · Postcards</title>
+  <link rel="stylesheet" href="./base.css">
+  <link rel="stylesheet" href="./postcards.css">
+  <script defer src="./stays.js"></script>
+  <script defer src="./trip.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body data-layout="postcards">
+  <a class="skip-link" href="#main">Skip to itinerary</a>
+  <header class="post-header shell">
+    <nav aria-label="Itinerary">
+      <a href="#general-travel">General travel</a>
+      <a href="#worldpackers">Worldpackers</a>
+    </nav>
+    <div class="share-slot" data-share></div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="post-top">
+      <div class="shell">
+        <div class="post-title"><h1>Europe</h1><p>Summer 2027</p></div>
+        <section id="general-travel" aria-labelledby="travel-title">
+          <h2 id="travel-title">General travel</h2>
+          <div data-destinations></div>
+          <div class="post-decisions" data-decisions></div>
+        </section>
+      </div>
+    </div>
+    <section class="post-stays shell" id="worldpackers" aria-labelledby="worldpackers-title">
+      <h2 id="worldpackers-title">Worldpackers</h2>
+      <div data-stays></div>
+      <noscript><p>Enable JavaScript to browse the saved links.</p></noscript>
+    </section>
+  </main>
+  <footer class="shell">
+    <details class="credits">
+      <summary>Photo credits</summary>
+      <ul>
+        <li><a href="https://unsplash.com/photos/2rKynqxzaWo">Manarola by Vidar Nordli-Mathisen</a></li>
+        <li><a href="https://unsplash.com/photos/RaRnuPiLHmc">Copenhagen by Anton Karatkevich</a></li>
+        <li><a href="https://unsplash.com/photos/u6Zafn3clVM">Bergen by Stergios K</a></li>
+      </ul>
+    </details>
+  </footer>
+</body>
+</html>
