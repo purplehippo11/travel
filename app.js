@@ -91,6 +91,7 @@ function makeStayCard(stay) {
   }
   if (layout === "postcards") {
     item.id = `stay-${stay.id}`;
+    item.toggleAttribute("data-postcard-target", location.hash === `#${item.id}`);
     const note = stayDetails[stay.id]?.planningNote;
     if (note) item.append(element("p", "stay-planning-note", note));
     item.append(makeStayDetails(stay));
@@ -112,6 +113,9 @@ function makeStayDetails(stay) {
   if (data?.rating != null && data.reviewCount > 0) {
     summary.append(element("span", "stay-rating", `${data.rating.toFixed(1)}/5 · ${data.reviewCount} ${reviewType}`));
   }
+  const arrivalLine = element("span", "stay-arrival-line");
+  arrivalLine.setAttribute("aria-hidden", "true");
+  summary.append(arrivalLine);
   details.append(summary);
 
   const body = element("div", "stay-details-body");
@@ -384,6 +388,9 @@ function toggleSave(event) {
   } else {
     for (const related of staysSection.querySelectorAll(`[data-save="${id}"]`)) updateSaveButton(related);
     shortlistCount.textContent = saved.size;
+    if (layout === "postcards") {
+      button.dispatchEvent(new CustomEvent("postcards:bookmark", { bubbles: true }));
+    }
   }
   updateShare();
 }
@@ -447,6 +454,8 @@ if (layout === "postcards") {
     image.width = place.width;
     image.height = place.height;
     if (index === 0) image.fetchPriority = "high";
+    const media = element("div", "destination-media");
+    media.append(image);
     const copy = element("div", "destination-copy");
     const heading = element("h3", "", place.name);
     const link = element("a", "destination-link");
@@ -474,7 +483,7 @@ if (layout === "postcards") {
       heading, element("p", "destination-country", place.region),
       element("p", "destination-note", stay.title), element("span", "destination-action", "See stay")
     );
-    link.append(image, copy);
+    link.append(media, copy);
     item.append(link);
     ideas.append(item);
   }
@@ -507,6 +516,8 @@ if (layout === "postcards") {
 
 function revealLinkedStay(moveFocus = false) {
   const id = /^#stay-(\d+)$/.exec(location.hash)?.[1];
+  const current = staysSection.querySelector("[data-postcard-target]");
+  if (current && current.id !== `stay-${id}`) current.removeAttribute("data-postcard-target");
   if (!id || !stays.some((stay) => stay.id === id)) return;
   let card = document.getElementById(`stay-${id}`);
   const filtersCleared = !card;
@@ -526,9 +537,13 @@ function revealLinkedStay(moveFocus = false) {
     summary.setAttribute("aria-describedby", note.id);
     details.before(note);
   }
+  card.setAttribute("data-postcard-target", "");
   details.open = true;
   card.scrollIntoView({ block: "start" });
-  if (moveFocus) summary.focus({ preventScroll: true });
+  if (moveFocus) {
+    summary.focus({ preventScroll: true });
+    summary.dispatchEvent(new CustomEvent("postcards:arrival", { bubbles: true }));
+  }
 }
 
 const decisionArea = document.querySelector("[data-decisions]");
