@@ -10,7 +10,6 @@
   <link rel="stylesheet" href="./postcards.css">
   <script defer src="./stays.js"></script>
   <script defer src="./stay-details.js"></script>
-  <script defer src="./trip.js"></script>
   <script defer src="./app.js"></script>
   <script type="module" src="./postcards-motion.js"></script>
 </head>
@@ -30,8 +29,64 @@
         <section id="general-travel" aria-labelledby="travel-title">
           <h2 id="travel-title">General travel</h2>
           <p class="post-intro">Postcards from our Worldpackers list.</p>
-          <div data-destinations></div>
-          <div class="post-decisions" data-decisions></div>
+          <div data-destinations>
+            <article class="destination">
+              <a class="destination-link" href="#stay-70538" aria-label="Arezzo — see stay details and reviews">
+                <div class="destination-media">
+                  <img class="destination-image" src="./assets/arezzo.webp"
+                    srcset="./assets/arezzo-480.webp 480w, ./assets/arezzo-800.webp 800w, ./assets/arezzo-1120.webp 1120w, ./assets/arezzo.webp 1440w"
+                    sizes="(max-width: 560px) calc(100vw - 2rem), (max-width: 690px) calc(100vw - 2.5rem), (max-width: 850px) calc(52.83vw - 1.8rem), (max-width: 1380px) calc(52.83vw - 3.12rem), 42.45rem"
+                    width="1440" height="809" fetchpriority="high" alt="Hills and farmland near Arezzo in Tuscany">
+                </div>
+                <div class="destination-copy">
+                  <h3>Arezzo</h3>
+                  <p class="destination-country">Tuscany, Italy</p>
+                  <p class="destination-note">An eco village in Tuscany</p>
+                  <span class="destination-action">See stay</span>
+                </div>
+              </a>
+            </article>
+            <article class="destination">
+              <a class="destination-link" href="#stay-101085" aria-label="Etne — see stay details and reviews">
+                <div class="destination-media">
+                  <img class="destination-image" src="./assets/etne.webp"
+                    srcset="./assets/etne-400.webp 400w, ./assets/etne-640.webp 640w, ./assets/etne.webp 800w"
+                    sizes="(max-width: 560px) calc(50vw - 1.35rem), (max-width: 690px) calc(50vw - 1.6rem), (max-width: 850px) calc(25.92vw - .88rem), (max-width: 1380px) calc(25.92vw - 1.53rem), 20.83rem"
+                    width="800" height="600" alt="Mountains and green countryside around Etne, Norway">
+                </div>
+                <div class="destination-copy">
+                  <h3>Etne</h3>
+                  <p class="destination-country">Norway</p>
+                  <p class="destination-note">Farm life in western Norway</p>
+                  <span class="destination-action">See stay</span>
+                </div>
+              </a>
+            </article>
+            <article class="destination">
+              <a class="destination-link" href="#stay-106008" aria-label="Dragør — see stay details and reviews">
+                <div class="destination-media">
+                  <img class="destination-image" src="./assets/dragor.webp"
+                    srcset="./assets/dragor-400.webp 400w, ./assets/dragor-640.webp 640w, ./assets/dragor.webp 800w"
+                    sizes="(max-width: 560px) calc(50vw - 1.35rem), (max-width: 690px) calc(50vw - 1.6rem), (max-width: 850px) calc(25.92vw - .88rem), (max-width: 1380px) calc(25.92vw - 1.53rem), 20.83rem"
+                    width="800" height="533" alt="Boats along the harbor in Dragør, Denmark">
+                </div>
+                <div class="destination-copy">
+                  <h3>Dragør</h3>
+                  <p class="destination-country">Denmark</p>
+                  <p class="destination-note">A family stay near Copenhagen</p>
+                  <span class="destination-action">See stay</span>
+                </div>
+              </a>
+            </article>
+          </div>
+          <div class="post-decisions" data-decisions>
+            <h3>To decide</h3>
+            <ul>
+              <li>Dates</li>
+              <li>Budget per person</li>
+              <li>Group size</li>
+            </ul>
+          </div>
         </section>
       </div>
     </div>
@@ -42,16 +97,5 @@
       <noscript><p>Enable JavaScript to browse the saved links.</p></noscript>
     </section>
   </main>
-  <footer class="shell">
-    <details class="credits">
-      <summary>Photo credits</summary>
-      <ul>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Arezzo_landscape_(33265945043).jpg">Arezzo by Jacopo Marcovaldi</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:Etne,_Norway_-_panoramio.jpg">Etne by Jack globetrotter</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></li>
-        <li><a href="https://commons.wikimedia.org/wiki/File:The_harbour_-_panoramio_-_Jens_Cederskjold.jpg">Dragør by Jens Cederskjold</a> · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></li>
-      </ul>
-      <p>Area photos, resized and shown cropped.</p>
-    </details>
-  </footer>
 </body>
 </html>

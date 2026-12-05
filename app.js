@@ -1,19 +1,27 @@
 "use strict";
 
 const layout = document.body.dataset.layout;
-const assets = new URL("assets/", document.currentScript.src);
 const storageKey = "the-long-way-shortlist";
 const europeanStays = stays.filter((stay) => !stay.outside);
 const otherStays = stays.filter((stay) => stay.outside);
 const countries = [...new Set(europeanStays.map((stay) => stay.country))].sort();
 const saved = readShortlist();
 const expandedStays = new Set();
+const ideas = document.querySelector("[data-destinations]");
+const postcardLinks = new Map([...ideas.querySelectorAll(".destination-link")]
+  .map((link) => [link.hash.slice("#stay-".length), link]));
 
 function element(tag, className = "", text = "") {
   const node = document.createElement(tag);
   if (className) node.className = className;
   node.textContent = text;
   return node;
+}
+
+function signalPostcards(target, name, detail) {
+  if (layout === "postcards") {
+    target.dispatchEvent(new CustomEvent(`postcards:${name}`, { bubbles: true, detail }));
+  }
 }
 
 function readShortlist() {
@@ -69,6 +77,16 @@ function makeStayHeading(stay) {
   else name.append(externalLink(stay.title, listingUrl(stay)));
   const location = [stay.place, stay.country].filter(Boolean).join(", ");
   copy.append(name, element("p", "stay-location", location));
+  const postcard = postcardLinks.get(stay.id)?.querySelector("img");
+  if (postcard) {
+    const thumb = element("img", "stay-postcard-thumb");
+    thumb.alt = "";
+    thumb.loading = "lazy";
+    thumb.sizes = postcard.sizes;
+    thumb.srcset = postcard.srcset;
+    thumb.src = postcard.src;
+    copy.prepend(thumb);
+  }
   return copy;
 }
 
@@ -233,7 +251,7 @@ staysSection.innerHTML = `
       <select id="stay-country"><option value="">All countries</option></select>
     </label>
     <button type="button" class="control shortlist-toggle" id="shortlist-toggle" aria-pressed="false">
-      Shortlist <span id="shortlist-count"></span>
+      Shortlist <span id="shortlist-count"><span></span></span>
     </button>
   </div>
   <div class="results-bar">
@@ -256,7 +274,7 @@ staysSection.innerHTML = `
 const search = document.querySelector("#stay-search");
 const country = document.querySelector("#stay-country");
 const shortlist = document.querySelector("#shortlist-toggle");
-const shortlistCount = document.querySelector("#shortlist-count");
+const shortlistCount = document.querySelector("#shortlist-count > span");
 const results = document.querySelector("#stay-results");
 const resultsCount = document.querySelector("#results-count");
 const outside = document.querySelector("#outside-europe");
@@ -290,7 +308,8 @@ function normalize(text) {
   return text.toLowerCase().normalize("NFD").replace(/\p{Mark}/gu, "").replaceAll("ø", "o");
 }
 
-function renderStays() {
+function renderStays(animateChange = false) {
+  if (animateChange) signalPostcards(staysSection, "before-results");
   for (const details of staysSection.querySelectorAll("[data-stay-details]")) {
     if (details.open) expandedStays.add(details.dataset.stayDetails);
     else expandedStays.delete(details.dataset.stayDetails);
@@ -360,6 +379,7 @@ function renderStays() {
   for (const button of document.querySelectorAll("[data-map-country]")) {
     button.setAttribute("aria-pressed", String(button.dataset.mapCountry === selectedCountry));
   }
+  if (animateChange) signalPostcards(staysSection, "results");
 }
 
 function toggleSave(event) {
@@ -382,24 +402,23 @@ function toggleSave(event) {
     const selector = layout === "postcards" ? ".stay-card > [data-save]" : "[data-save]";
     const primaryButton = button.closest(".stay-card")?.querySelector(":scope > [data-save]") || button;
     const index = [...document.querySelectorAll(selector)].indexOf(primaryButton);
-    renderStays();
+    renderStays(true);
     const remaining = document.querySelectorAll(selector);
     (remaining[index] || remaining[index - 1] || shortlist).focus();
   } else {
     for (const related of staysSection.querySelectorAll(`[data-save="${id}"]`)) updateSaveButton(related);
     shortlistCount.textContent = saved.size;
-    if (layout === "postcards") {
-      button.dispatchEvent(new CustomEvent("postcards:bookmark", { bubbles: true }));
-    }
+    signalPostcards(button, "bookmark");
   }
+  signalPostcards(shortlistCount, "shortlist-count", { added: !wasSaved });
   updateShare();
 }
 
-search.addEventListener("input", renderStays);
-country.addEventListener("change", renderStays);
+search.addEventListener("input", () => renderStays());
+country.addEventListener("change", () => renderStays(true));
 shortlist.addEventListener("click", () => {
   shortlist.setAttribute("aria-pressed", String(shortlist.getAttribute("aria-pressed") !== "true"));
-  renderStays();
+  renderStays(true);
 });
 staysSection.addEventListener("click", toggleSave);
 resetFilters.addEventListener("click", () => {
@@ -409,7 +428,7 @@ resetFilters.addEventListener("click", () => {
     search.value = "";
     country.value = "";
   }
-  renderStays();
+  renderStays(true);
   search.focus();
 });
 
@@ -442,28 +461,16 @@ if (map) {
   }
 }
 
-const ideas = document.querySelector("[data-destinations]");
 if (layout === "postcards") {
-  for (const [index, place] of stayPostcards.entries()) {
-    const stay = europeanStays.find((item) => item.id === place.id);
+  for (const [id, link] of postcardLinks) {
+    const stay = europeanStays.find((item) => item.id === id);
     if (!stay) continue;
-    const item = element("article", "destination");
-    const image = element("img", "destination-image");
-    image.src = new URL(place.photo, assets);
-    image.alt = place.alt;
-    image.width = place.width;
-    image.height = place.height;
-    if (index === 0) image.fetchPriority = "high";
-    const media = element("div", "destination-media");
-    media.append(image);
-    const copy = element("div", "destination-copy");
-    const heading = element("h3", "", place.name);
-    const link = element("a", "destination-link");
-    link.href = `#stay-${stay.id}`;
-    link.setAttribute("aria-label", `${place.name} — see stay details and reviews`);
+    const caption = link.querySelector(".destination-note");
+    if (caption.textContent !== stay.title) caption.textContent = stay.title;
     link.addEventListener("click", (event) => {
       if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
+      signalPostcards(link, "departure");
       if (location.hash !== link.hash) {
         history.replaceState({
           ...history.state,
@@ -479,13 +486,6 @@ if (layout === "postcards") {
       }
       revealLinkedStay(true);
     });
-    copy.append(
-      heading, element("p", "destination-country", place.region),
-      element("p", "destination-note", stay.title), element("span", "destination-action", "See stay")
-    );
-    link.append(media, copy);
-    item.append(link);
-    ideas.append(item);
   }
   window.addEventListener("hashchange", () => {
     const previous = history.state?.postcardsBrowse;
@@ -498,7 +498,7 @@ if (layout === "postcards") {
     }
     revealLinkedStay();
     if (previous && !/^#stay-\d+$/.test(location.hash)) {
-      ideas.querySelector(`a[href="#stay-${previous.postcard}"]`)?.focus({ preventScroll: true });
+      postcardLinks.get(previous.postcard)?.focus({ preventScroll: true });
     }
   });
 } else {
@@ -542,14 +542,16 @@ function revealLinkedStay(moveFocus = false) {
   card.scrollIntoView({ block: "start" });
   if (moveFocus) {
     summary.focus({ preventScroll: true });
-    summary.dispatchEvent(new CustomEvent("postcards:arrival", { bubbles: true }));
+    signalPostcards(summary, "arrival");
   }
 }
 
 const decisionArea = document.querySelector("[data-decisions]");
-const decisionList = element("ul");
-for (const decision of decisions) decisionList.append(element("li", "", decision));
-decisionArea.append(element("h3", "", "To decide"), decisionList);
+if (!decisionArea.childElementCount) {
+  const decisionList = element("ul");
+  for (const decision of decisions) decisionList.append(element("li", "", decision));
+  decisionArea.append(element("h3", "", "To decide"), decisionList);
+}
 
 const shareSlot = document.querySelector("[data-share]");
 shareSlot.innerHTML = `
@@ -596,6 +598,12 @@ async function copy(field, message, notice = copyNotice) {
   try {
     await navigator.clipboard.writeText(field.value);
     notice.textContent = message;
+    if (layout === "postcards") {
+      const check = element("span", "copy-check");
+      check.setAttribute("aria-hidden", "true");
+      notice.prepend(check);
+      signalPostcards(check, "copied");
+    }
   } catch {
     share.open = true;
     field.focus();

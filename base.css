@@ -119,7 +119,7 @@ input, select, textarea {
 input::placeholder { color: var(--muted); opacity: 1; }
 .stay-controls input { padding: .48rem .7rem .48rem 2rem; }
 .stay-controls select { padding: .46rem .52rem; font-size: .91rem; }
-.shortlist-toggle span {
+.shortlist-toggle > span {
   min-width: 1.33rem;
   padding: .05rem .28rem;
   border-radius: 1rem;

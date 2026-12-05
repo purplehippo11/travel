@@ -26,7 +26,18 @@
   min-height: 3.95rem;
   border-bottom: 1px solid var(--border);
 }
-.post-header nav { color: var(--accent); }
+.post-header nav { position: relative; color: var(--accent); }
+.section-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.post-header nav a[aria-current="location"] { text-decoration: underline; text-underline-offset: .36em; }
+.post-header nav.has-section-marker a[aria-current="location"]:not(:hover, :focus-visible) { text-decoration: none; }
 .post-top { padding-block: 1.35rem 1.6rem; }
 .post-title {
   display: flex;
@@ -108,7 +119,7 @@
 .destination-link:is(:hover, :focus-visible) .destination-action { text-decoration: underline; }
 .post-decisions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; margin-top: .9rem; }
 .post-decisions ul { display: flex; flex-wrap: wrap; gap: .25rem 1.55rem; }
-.post-stays { border-top: 1px solid var(--border); padding: 1.65rem 0 2.4rem; }
+.post-stays { min-block-size: 100svh; border-top: 1px solid var(--border); padding: 1.65rem 0 2.4rem; }
 .post-header .control, .post-stays :is(input, select, .control) { border-color: var(--control-border); }
 .post-stays :is(input, select):disabled { opacity: .65; cursor: default; }
 .post-stays .results-bar, .post-stays .results-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 .9rem; }
@@ -129,6 +140,27 @@
 .post-stays .stay-card { --bookmark-ground: var(--surface); }
 .post-stays .stay-card[id] { scroll-margin-top: 1rem; }
 .post-stays .stay-name { font: 700 1.16rem/1.2 var(--display); letter-spacing: -.01em; text-wrap: balance; }
+.stay-postcard-thumb, .postcard-in-flight {
+  border: 2px solid var(--surface);
+  border-radius: .35rem;
+  box-shadow: 0 2px 6px #173e382b;
+  object-fit: cover;
+}
+.stay-postcard-thumb {
+  display: none;
+  float: inline-start;
+  inline-size: clamp(3rem, 7vw, 5rem);
+  aspect-ratio: 1.48;
+  margin: .05rem .62rem .22rem 0;
+}
+[data-postcard-target] .stay-postcard-thumb { display: block; }
+.postcard-in-flight {
+  position: fixed;
+  z-index: 4;
+  pointer-events: none;
+}
+.shortlist-toggle #shortlist-count { min-inline-size: 1.8em; overflow: hidden; }
+.shortlist-toggle #shortlist-count > span { display: inline-block; }
 .post-stays .stay-terms { margin-top: .32rem; font-size: .85rem; }
 .post-stays .stay-description { font-size: .95rem; }
 .stay-planning-note { grid-column: 1 / -1; margin-top: .44rem; color: var(--accent); font-size: .85rem; font-weight: 650; }
@@ -206,9 +238,25 @@
 .stay-review-actions { margin-top: .65rem; }
 .listing-source-note { margin-bottom: .9rem; color: var(--muted); font-size: .85rem; }
 .share-hint { color: var(--muted); }
-.credits { padding: .65rem 0 1.5rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
-.credits ul { padding-left: 1.15rem; }
-.credits summary { width: fit-content; }
+.copy-check {
+  display: inline-block;
+  position: relative;
+  width: 1.1em;
+  height: .8em;
+  margin-inline-end: .4em;
+  color: var(--accent);
+}
+.copy-check::before {
+  position: absolute;
+  top: -.05em;
+  left: .23em;
+  width: .38em;
+  height: .74em;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(43deg);
+  content: "";
+}
 
 @media (max-width: 900px) {
   .post-top .destination-copy { padding: .7rem .8rem; }
@@ -250,6 +298,20 @@
 @media (prefers-reduced-motion: no-preference) {
   .stay-details-summary::before { transition: transform 120ms ease-out; }
   .stay-details[open] .stay-details-summary::before { transition-duration: 160ms; }
+  @supports selector(::details-content) {
+    @supports (interactivity: inert) {
+      .share-panel::details-content { transition: content-visibility 130ms allow-discrete; }
+      .share-panel[open]::details-content { transition: none; }
+      .share-panel > .share-content { clip-path: inset(0% 0% 0% 0% round .72rem); }
+      .share-panel:not([open]) > .share-content {
+        clip-path: inset(0% 0% 100% 0% round .72rem);
+        transform: translateY(-.45rem);
+        interactivity: inert;
+        pointer-events: none;
+        transition: clip-path 130ms ease-in, transform 130ms ease-in;
+      }
+    }
+  }
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .destination-image { transition: scale 160ms cubic-bezier(.16, 1, .3, 1); }
