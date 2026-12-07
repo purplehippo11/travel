@@ -1,4 +1,5 @@
 import { animate } from "./assets/vendor/motion-15.0.1.js";
+import { initPhotoGallery } from "./photo-gallery.js";
 
 const EASE = [0.16, 1, 0.3, 1];
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -16,10 +17,12 @@ const FLIP_VIEWPORT_SKIP = 0.75;
 const active = new Map();
 const generations = new WeakMap();
 const reported = new Set();
-const boundDialogs = new WeakSet();
-const dialogTargets = new WeakMap();
+const inkStates = new Map();
+const pendingInsight = new WeakSet();
+const boundInsights = new WeakSet();
 let thread = null;
 let flipSnapshot = null;
+let savePress = null;
 let booted = false;
 let attempts = 0;
 
@@ -84,10 +87,6 @@ function cancelDetached() {
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
-}
-
-function isElement(value) {
-  return Boolean(value && value.nodeType === 1);
 }
 
 function layoutOf(detail) {
@@ -234,6 +233,23 @@ function settleFallback() {
   }, { duration: 0.26 });
 }
 
+function animateResultsCount(detail) {
+  const target = document.querySelector("#results-count");
+  if (!target) return;
+
+  // Text is already updated by app.js. Only flagged, non-search renders get
+  // the small settle; cancelling first keeps typing/initial renders still.
+  if (!canAnimateRender(detail)) {
+    cancel(target);
+    return;
+  }
+
+  play(target, {
+    opacity: [0.5, 1],
+    transform: ["translateY(-2px)", "translateY(0px)"],
+  }, { duration: 0.18 });
+}
+
 function afterRender(event) {
   const detail = event.detail ?? {};
   const snapshot = flipSnapshot;
@@ -241,6 +257,8 @@ function afterRender(event) {
   stopThread();
   cancel(document.querySelector("#stay-results"));
   cancelDetached();
+  cancelDetachedInk();
+  animateResultsCount(detail);
 
   if (!canAnimateRender(detail)) return;
   if (document.activeElement === document.querySelector("#stay-search")) return;
@@ -397,80 +415,270 @@ function onBookmark(event) {
 }
 
 /* ------------------------------------------------------------------
-   Photo lift (native dialog opened by app.js)
+   Photo gallery
 ------------------------------------------------------------------ */
 
-function bindDialog(dialog) {
-  if (!isElement(dialog) || boundDialogs.has(dialog)) return;
-  boundDialogs.add(dialog);
-  dialog.addEventListener("close", () => {
-    const run = dialogTargets.get(dialog);
-    dialogTargets.delete(dialog);
-    if (run?.figure) cancel(run.figure);
-    cancel(dialog);
+// The carousel owns its own thumbnails, decode state, keyboard/touch handling
+// and lift. app.js still owns the native dialog open/close fallback, so the
+// viewer keeps working even when this module is unavailable.
+
+/* ------------------------------------------------------------------
+   Save ink press
+------------------------------------------------------------------ */
+
+function readScale(element) {
+  if (!element) return 1;
+  const transform = getComputedStyle(element).transform;
+  if (!transform || transform === "none") return 1;
+  try {
+    const matrix = new DOMMatrixReadOnly(transform);
+    return Math.hypot(matrix.a, matrix.b) || 1;
+  } catch {
+    const match = /matrix(?:3d)?\(([^)]+)\)/.exec(transform);
+    if (!match) return 1;
+    const values = match[1].split(",").map(Number);
+    return Math.hypot(values[0], values[1]) || 1;
+  }
+}
+
+function restoreInk(button, state) {
+  if (!button || !state) return;
+  if (state.originalTransform) button.style.transform = state.originalTransform;
+  else button.style.removeProperty("transform");
+}
+
+function scheduleInkRestore(button, state) {
+  restoreInk(button, state);
+  requestAnimationFrame(() => {
+    if (!button) return;
+    if (inkStates.has(button) && inkStates.get(button) !== state) return;
+    restoreInk(button, state);
   });
 }
 
-function animatePhotoOpen(event) {
-  const detail = event.detail ?? {};
-  const dialog = detail.dialog;
-  const trigger = detail.trigger;
-  if (!isElement(dialog) || !isElement(trigger)) return;
-  bindDialog(dialog);
+function stopInkState(button, state, { restore = true } = {}) {
+  if (!state) return;
+  if (state.animation) {
+    const animation = state.animation;
+    state.animation = null;
+    try { animation.stop(); } catch {}
+  }
+  if (restore) scheduleInkRestore(button, state);
+  if (button && inkStates.get(button) === state) inkStates.delete(button);
+  if (savePress === state) savePress = null;
+}
 
-  // Native failure and reduced motion leave the dialog exactly as the browser
-  // and app.js made it: visible, focused, and unmodified.
-  if (reducedMotion.matches) return;
+function cancelDetachedInk() {
+  for (const [button, state] of inkStates) {
+    if (!button.isConnected) stopInkState(button, state);
+  }
+}
 
-  const run = () => {
-    if (!dialog.open || !dialog.isConnected) return false;
-    const figure = dialog.querySelector(".photo-dialog-figure");
-    if (!figure || !figure.isConnected) return false;
-    const finalRect = figure.getBoundingClientRect();
-    if (!onScreen(finalRect) || finalRect.width < 1 || finalRect.height < 1) return false;
+function cancelAllInk() {
+  for (const [button, state] of [...inkStates]) stopInkState(button, state);
+  savePress = null;
+}
 
-    const image = trigger.matches?.("img") ? trigger : trigger.querySelector?.("img");
-    const sourceRect = (image && image.isConnected ? image : trigger).getBoundingClientRect();
-    if (!onScreen(sourceRect) || sourceRect.width < 1 || sourceRect.height < 1) return false;
+function startInkPress(button, pointerId) {
+  if (!button || !button.isConnected || reducedMotion.matches) return;
 
-    const finalCx = finalRect.left + finalRect.width / 2;
-    const finalCy = finalRect.top + finalRect.height / 2;
-    const sourceCx = sourceRect.left + sourceRect.width / 2;
-    const sourceCy = sourceRect.top + sourceRect.height / 2;
-    const dx = clamp(sourceCx - finalCx, -innerWidth * 0.7, innerWidth * 0.7);
-    const dy = clamp(sourceCy - finalCy, -innerHeight * 0.7, innerHeight * 0.7);
-    const scale = clamp(sourceRect.width / finalRect.width, 0.2, 1.25);
+  const previous = inkStates.get(button);
+  const originalTransform = previous?.originalTransform ?? button.style.transform;
+  if (previous?.animation) {
+    const animation = previous.animation;
+    previous.animation = null;
+    try { animation.stop(); } catch {}
+  }
 
-    // Animate the figure itself. The dialog only supports with a small paper
-    // opacity settle; the native body, backdrop, method="dialog", and focus
-    // return stay completely untouched.
-    play(figure, {
-      transform: [
-        `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px) scale(${scale.toFixed(3)})`,
-        "translate(0px, 0px) scale(1)",
-      ],
-    }, { duration: 0.26 }, () => {
-      if (dialogTargets.get(dialog)?.figure === figure) dialogTargets.delete(dialog);
-    });
-    dialogTargets.set(dialog, { figure });
-    play(dialog, { opacity: [0.78, 1] }, { duration: 0.22 });
-    return true;
+  const start = readScale(button);
+  const state = {
+    button,
+    pointerId,
+    originalTransform,
+    animation: null,
+    phase: "down",
   };
 
-  if (run()) return;
+  try {
+    state.animation = animate(button, {
+      scale: [start, 0.98],
+    }, { duration: 0.09, ease: EASE });
+  } catch {
+    button.style.transform = originalTransform;
+    return;
+  }
 
-  // The contract says the dialog is already open. This one delayed retry only
-  // covers a renderer that dispatches the event in the same tick as showModal,
-  // and never creates or opens a dialog itself.
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      try {
-        run();
-      } catch (error) {
-        report("photo-open", error);
-      }
-    });
+  inkStates.set(button, state);
+  savePress = state;
+
+  state.animation.finished.then(() => {
+    if (inkStates.get(button) !== state || state.phase !== "down") return;
+    state.animation = null;
+    if (!button.isConnected) {
+      stopInkState(button, state);
+      return;
+    }
+    button.style.transform = "scale(0.98)";
+  }, () => {
+    if (inkStates.get(button) === state && state.phase === "down" && !button.isConnected) {
+      stopInkState(button, state);
+    }
   });
+}
+
+function releaseInkPress(state) {
+  if (!state) return;
+  if (savePress === state) savePress = null;
+
+  const button = state.button;
+  if (state.animation) {
+    const animation = state.animation;
+    state.animation = null;
+    try { animation.stop(); } catch {}
+  }
+
+  if (!button?.isConnected) {
+    scheduleInkRestore(button, state);
+    if (button && inkStates.get(button) === state) inkStates.delete(button);
+    return;
+  }
+
+  const current = readScale(button);
+  if (reducedMotion.matches || current >= 0.999) {
+    scheduleInkRestore(button, state);
+    inkStates.delete(button);
+    return;
+  }
+
+  let animation = null;
+  try {
+    animation = animate(button, {
+      scale: [current, 1],
+    }, {
+      type: "spring",
+      visualDuration: 0.22,
+      bounce: 0.15,
+    });
+  } catch {
+    try {
+      animation = animate(button, {
+        scale: [current, 1],
+      }, { duration: 0.14, ease: EASE });
+    } catch {
+      scheduleInkRestore(button, state);
+      inkStates.delete(button);
+      return;
+    }
+  }
+
+  state.phase = "release";
+  state.animation = animation;
+  inkStates.set(button, state);
+
+  const finish = () => {
+    if (inkStates.get(button) !== state) return;
+    state.animation = null;
+    inkStates.delete(button);
+    scheduleInkRestore(button, state);
+  };
+  animation.finished.then(finish, finish);
+}
+
+function onSavePointerDown(event) {
+  if (event.isPrimary === false) return;
+  if (event.button !== 0) return;
+
+  const pointerType = event.pointerType;
+  if (pointerType && pointerType !== "mouse" && pointerType !== "pen" && pointerType !== "touch") return;
+
+  const button = event.target.closest?.("button[data-save]");
+  if (!button || !button.isConnected) return;
+
+  if (savePress && savePress.button !== button) releaseInkPress(savePress);
+  startInkPress(button, event.pointerId);
+}
+
+function onSavePointerEnd(event) {
+  const state = savePress;
+  if (!state) return;
+  if (event.pointerId != null && state.pointerId != null && event.pointerId !== state.pointerId) return;
+  releaseInkPress(state);
+}
+
+function onSaveActivationClick(event) {
+  if (event.detail !== 0) return;
+  const button = event.target.closest?.("button[data-save]");
+  if (!button) return;
+  const state = inkStates.get(button);
+  if (state) releaseInkPress(state);
+  else button.style.removeProperty("transform");
+}
+
+/* ------------------------------------------------------------------
+   Unfold notes
+------------------------------------------------------------------ */
+
+function bindInsight(details) {
+  if (!details || boundInsights.has(details)) return;
+  boundInsights.add(details);
+  details.addEventListener("toggle", safe("insight-toggle", onInsightToggle));
+}
+
+function unfoldInsight(details) {
+  const body = details?.querySelector(":scope > .stay-insight-body")
+    || details?.querySelector(".stay-insight-body");
+  if (!body) return;
+  if (!details.open || reducedMotion.matches) {
+    cancel(body);
+    return;
+  }
+
+  play(body, {
+    clipPath: ["inset(0 0 55% 0)", "inset(0 0 0% 0)"],
+    transform: ["translateY(-4px)", "translateY(0px)"],
+    opacity: [0.72, 1],
+  }, { duration: 0.2, ease: EASE });
+}
+
+function onInsightClick(event) {
+  if (event.defaultPrevented) return;
+  const target = event.target instanceof Element ? event.target : null;
+  const summary = target?.closest("summary");
+  if (!summary) return;
+
+  const details = summary.parentElement;
+  if (!details || details.tagName !== "DETAILS" || !details.classList.contains("stay-insight")) return;
+  if (details.querySelector(":scope > summary") !== summary) return;
+  if (target.closest("a, button, input, select, textarea")) return;
+
+  bindInsight(details);
+  pendingInsight.add(details);
+
+  // Native details toggling is synchronous in current browsers. The rAF check
+  // is a fallback for engines that defer it; it never prevents the click.
+  requestAnimationFrame(() => {
+    if (!pendingInsight.has(details)) return;
+    pendingInsight.delete(details);
+    if (!details.isConnected) return;
+    unfoldInsight(details);
+  });
+}
+
+function onInsightToggle(event) {
+  const details = event.currentTarget;
+  if (!details || !details.classList.contains("stay-insight")) return;
+  if (!pendingInsight.has(details)) {
+    // A programmatic close still gets the instant treatment; a programmatic
+    // open deliberately stays still.
+    if (!details.open) {
+      const body = details.querySelector(":scope > .stay-insight-body")
+        || details.querySelector(".stay-insight-body");
+      if (body) cancel(body);
+    }
+    return;
+  }
+  pendingInsight.delete(details);
+  unfoldInsight(details);
 }
 
 /* ------------------------------------------------------------------
@@ -497,7 +705,15 @@ function init() {
   document.addEventListener("trip:before-render", safe("before-render", beforeRender));
   document.addEventListener("trip:render", safe("render", afterRender));
   document.addEventListener("trip:bookmark", safe("bookmark", onBookmark));
-  document.addEventListener("trip:photo-open", safe("photo-open", animatePhotoOpen));
+
+  staysSection.addEventListener("pointerdown", safe("save-press", onSavePointerDown));
+  staysSection.addEventListener("click", safe("save-release", onSaveActivationClick));
+  staysSection.addEventListener("click", safe("insight-click", onInsightClick));
+  window.addEventListener("pointerup", safe("save-release", onSavePointerEnd));
+  window.addEventListener("pointercancel", safe("save-release", onSavePointerEnd));
+  window.addEventListener("blur", safe("save-release", () => {
+    if (savePress) releaseInkPress(savePress);
+  }));
 
   if (outside && outsideResults) {
     outside.addEventListener("toggle", safe("outside", (event) => {
@@ -529,8 +745,17 @@ function init() {
     flipSnapshot = null;
     if (!reducedMotion.matches) return;
     stopThread();
+    cancelAllInk();
     for (const stop of [...active.values()]) stop();
   });
+
+  try {
+    initPhotoGallery();
+  } catch (error) {
+    // The native dialog is still opened, painted, locked and focus-returned by
+    // app.js; only the carousel enhancements are lost.
+    report("photo-gallery", error);
+  }
 
   return true;
 }

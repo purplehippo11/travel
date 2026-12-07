@@ -94,10 +94,10 @@ typography:
     letterSpacing: "0.05em"
   desk-filter-label:
     fontFamily: "DM Sans, Arial, sans-serif"
-    fontSize: "0.66rem"
+    fontSize: "0.75rem"
     fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "0.06em"
+    lineHeight: 1.25
+    letterSpacing: "0.04em"
   desk-field:
     fontFamily: "DM Sans, Arial, sans-serif"
     fontSize: "0.88rem"
@@ -116,16 +116,10 @@ typography:
     letterSpacing: "0.045em"
   desk-table-head:
     fontFamily: "DM Sans, Arial, sans-serif"
-    fontSize: "0.64rem"
+    fontSize: "0.75rem"
     fontWeight: 700
     lineHeight: 1.2
-    letterSpacing: "0.07em"
-  desk-table-head-compact:
-    fontFamily: "DM Sans, Arial, sans-serif"
-    fontSize: "0.58rem"
-    fontWeight: 700
-    lineHeight: 1.2
-    letterSpacing: "0.035em"
+    letterSpacing: "0.03em"
   desk-review:
     fontFamily: "DM Sans, Arial, sans-serif"
     fontSize: "0.78rem"
@@ -138,9 +132,24 @@ typography:
     lineHeight: 1.2
   desk-review-meta:
     fontFamily: "DM Sans, Arial, sans-serif"
-    fontSize: "0.68rem"
+    fontSize: "0.75rem"
     fontWeight: 500
     lineHeight: 1.35
+  desk-filter-summary:
+    fontFamily: "DM Sans, Arial, sans-serif"
+    fontSize: "0.78rem"
+    fontWeight: 600
+    lineHeight: 1.35
+  desk-chip:
+    fontFamily: "DM Sans, Arial, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.3
+  desk-caution:
+    fontFamily: "DM Sans, Arial, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.3
   desk-insight-title:
     fontFamily: "DM Sans, Arial, sans-serif"
     fontSize: "0.76rem"
@@ -149,7 +158,7 @@ typography:
     letterSpacing: "0.03em"
   desk-insight-label:
     fontFamily: "DM Sans, Arial, sans-serif"
-    fontSize: "0.64rem"
+    fontSize: "0.75rem"
     fontWeight: 700
     lineHeight: 1.3
     letterSpacing: "0.06em"
@@ -158,11 +167,17 @@ typography:
     fontSize: "0.8rem"
     fontWeight: 400
     lineHeight: 1.4
-  desk-dialog-caption:
+  desk-dialog-title:
+    fontFamily: "Barlow Condensed, DM Sans, sans-serif"
+    fontSize: "clamp(1.15rem, 2.2vw, 1.55rem)"
+    fontWeight: 700
+    lineHeight: 1.04
+    letterSpacing: "0.005em"
+  desk-dialog-meta:
     fontFamily: "DM Sans, Arial, sans-serif"
-    fontSize: "0.82rem"
-    fontWeight: 400
-    lineHeight: 1.45
+    fontSize: "0.72rem"
+    fontWeight: 500
+    lineHeight: 1.35
   body:
     fontFamily: "DM Sans, Arial, sans-serif"
     fontSize: "1rem"
@@ -245,6 +260,11 @@ spacing:
   thumb-width-phone: "7rem"
   filter-body-min: "11.5rem"
   insight-max: "46rem"
+  desk-header-height: "5.5rem"
+  tally-height: "3.35rem"
+  tally-offset-mobile: ".75rem"
+  photo-stage-min: "clamp(8rem, 24dvh, 11rem)"
+  photo-stage-cap: "clamp(14rem, 52dvh, 32rem)"
 components:
   trip-essentials:
     backgroundColor: "{colors.desk-surface}"
@@ -330,6 +350,21 @@ components:
   review-cell:
     textColor: "{colors.desk-muted}"
     typography: "{typography.desk-review}"
+  filter-summary:
+    textColor: "{colors.desk-ink}"
+    typography: "{typography.desk-filter-summary}"
+  filter-chip:
+    backgroundColor: "{colors.desk-filter-wash}"
+    textColor: "{colors.desk-ink}"
+    typography: "{typography.desk-chip}"
+    rounded: "{rounded.desk-control}"
+    padding: ".2rem .5rem"
+  caution-count:
+    backgroundColor: "{colors.desk-surface}"
+    textColor: "{colors.desk-muted}"
+    typography: "{typography.desk-caution}"
+    rounded: "{rounded.desk-control}"
+    padding: ".05rem .35rem"
   stay-insight:
     textColor: "{colors.desk-ink}"
     typography: "{typography.body}"
@@ -343,9 +378,27 @@ components:
     textColor: "{colors.desk-ink}"
     rounded: "{rounded.desk-control}"
     width: "min(56rem, calc(100vw - 1.5rem))"
-  photo-dialog-caption:
+  photo-caption:
+    textColor: "{colors.desk-ink}"
+    typography: "{typography.desk-dialog-title}"
+  photo-meta:
     textColor: "{colors.desk-muted}"
-    typography: "{typography.desk-dialog-caption}"
+    typography: "{typography.desk-dialog-meta}"
+  photo-nav:
+    backgroundColor: "{colors.desk-surface}"
+    textColor: "{colors.desk-ink}"
+    rounded: "{rounded.desk-control}"
+    height: "{spacing.control-height}"
+    width: "{spacing.control-height}"
+  photo-thumb:
+    backgroundColor: "{colors.desk-surface}"
+    rounded: "{rounded.desk-control}"
+    height: "{spacing.control-height}"
+    width: "{spacing.control-height}"
+  photo-marker:
+    backgroundColor: "{colors.riso-pink}"
+    rounded: "{rounded.desk-control}"
+    height: "2px"
   atlas-map-marker:
     backgroundColor: "{colors.atlas-surface}"
     textColor: "{colors.atlas-ink}"
@@ -372,14 +425,14 @@ The root Trip desk is now one wide Worldpackers wall, not a two-column itinerary
 
 The expanded wall holds 27 European stays in 14 countries and two listings outside Europe. The original 18 remain, with 11 researched additions; every listing has a profile, source link, and local photograph. The interface compares room, meals, days off, Wi-Fi, bikes, reviews, and fees, then keeps the shortlist in reach. It describes listing snapshots, not availability or bookings.
 
-The material language is unchanged: matte cork behind crisp warm paper, near-black ink, a riso-pink mark, and bottle green for a decision. Barlow Condensed gives headings the voice of a printed hostel notice; DM Sans keeps filters, facts, and long listing copy plain. The signature gesture is still the thread from a saved stay to the tally, now joined by a small FLIP when filtering changes the table and a native photo viewer.
+The material language is unchanged: matte cork behind crisp warm paper, near-black ink, a riso-pink mark, and bottle green for a decision. Barlow Condensed gives headings the voice of a printed hostel notice; DM Sans keeps filters, facts, and long listing copy plain. The signature gesture is still the thread from a saved stay to the tally, now joined by a small FLIP when filtering changes the table and an accessible all-listing photo carousel.
 
 **Key Characteristics:**
 
 - One wide cork-and-paper Worldpackers work area with no General travel aside.
 - Filter-first operation: Trip essentials, advanced filters, search, country, and sort.
 - A six-column comparison table for Stay, Minimum, Group, Reviews, Host fee, Shortlist.
-- Real local photographs, a native photo viewer, and a Room, meals & notes disclosure.
+- Real local photographs, an all-29-cover photo carousel, and a Room, meals & notes disclosure.
 - Cork, warm paper, near-black ink, riso pink for small marks, bottle green for selection.
 - Atlas and Postcards remain their own lilac and mint/red worlds with General travel.
 
@@ -404,7 +457,7 @@ The palette keeps one warm material ground for the root and separate lilac and m
 
 ### Neutral
 
-- **Warm Paper** (#fbf7ee): the root header, stays sheet, results strip, share popover, and photo viewer.
+- **Warm Paper** (#fbf7ee): the root header, stays sheet, results strip, share popover, and photo carousel.
 - **Warm Surface** (#fffdf8): filters, inputs, buttons, and photo frames.
 - **Wall Ink** (#1e1b18): root text, rules, pin heads, and focus outlines.
 - **Wall Muted** (#6a6358): metadata, table labels, review counts, and unset fee dashes.
@@ -413,7 +466,7 @@ The palette keeps one warm material ground for the root and separate lilac and m
 - **Desk Line / Rule / Border** (rgba(30, 27, 24, 0.14) / 0.36 / 0.34): hairlines, rules, and control borders at three strengths.
 - **Bookmark Ink** (rgba(30, 27, 24, 0.62)): the resting bookmark and table save glyph.
 - **Filter Wash** (rgba(46, 125, 91, 0.08)): the checked advanced-filter label.
-- **Dialog Scrim** (rgba(30, 27, 24, 0.55)): the native photo viewer’s backdrop.
+- **Dialog Scrim** (rgba(30, 27, 24, 0.55)): the native photo carousel’s backdrop.
 - **Photo Ground** (#e8dcc6): the warm field behind a stay image while it loads.
 - **Lilac Paper** (#f8f3f7), **Pale Lilac Surface** (#fffaff), **Soft Lilac** (#ede2f0), **Dark Plum** (#3b2345), **Muted Plum** (#624d69), **Lilac Border** (#bda9c1), **Lilac Line** (#ded0e1): the Atlas world.
 - **Map Ground** (#dfdae9), **Map Caption** (#eae1ec), **Marker Border** (#926b9b), **Header Text** (#fff7ff): the Atlas map and header.
@@ -439,13 +492,14 @@ The palette keeps one warm material ground for the root and separate lilac and m
 - **Desk section** (700, clamp(2.5rem, 3.9vw, 3.4rem), 0.88): the Worldpackers heading over a 1.5px ink rule. At 640px it tightens to clamp(2.1rem, 8vw, 2.6rem), with a plain 2rem floor at 400px.
 - **Desk stay title** (700, clamp(1.06rem, 1.3vw, 1.24rem), 1.08): linked stay names in the table.
 - **Desk filter** (700, 0.74rem, 1.2, 0.05em, uppercase): Trip essentials and More filters.
-- **Desk filter label** (700, 0.66rem, 1.2, 0.06em, uppercase): field labels, legends, and counts.
-- **Desk review** (400, 0.78rem, 1.35): review column; ratings step to 0.82rem at 700 and counts to 0.68rem at 500.
-- **Desk insight** (700, 0.76rem, 1.3): Room, meals & notes summary; labels are 0.64rem uppercase and values 0.8rem.
+- **Desk filter label** (700, 0.75rem, 1.25, 0.04em, uppercase): field labels, legends, chips, and the summary line.
+- **Desk review** (400, 0.78rem, 1.35): review column; ratings step to 0.82rem at 700 and counts/source notes to 0.75rem at 500.
+- **Desk insight** (700, 0.76rem, 1.3): Room, meals & notes summary; labels and the neutral caution count are 0.75rem, values 0.8rem.
 - **Atlas display** (Asul 700, 2.45rem, 1): page title, dropping to 2.08rem at 780px; section headings are 2.55rem and drop to 2rem.
 - **Postcards display** (Bricolage 700, 6rem, 0.98, -0.04em): red Europe masthead. Phones use clamp(3.55rem, 17vw, 4.15rem); section headings 2.05rem, featured destination 1.75rem, other destinations 1.48rem, stay names 1.16rem.
 - **Body** (DM Sans 400, 1rem, 1.5): descriptions and listing detail. Postcards drops detail copy to 0.95rem.
-- **Label** (DM Sans 700, 0.58–0.76rem, 0.035–0.07em, uppercase): controls, table labels, dialog meta, and counts. At 1000px the Reviews and Host fee table labels step down to 0.58rem at 0.035em. Numeric data uses tabular numerals.
+- **Label** (DM Sans 700, 0.74–0.78rem, 0.03–0.05em, uppercase): controls, table labels, dialog meta, and counts. Desktop table headers are 0.75rem at 0.03em; filter chips and the neutral caution count are 0.75rem. Numeric data uses tabular numerals.
+- **Dialog title / meta** (Barlow 700, clamp(1.15rem, 2.2vw, 1.55rem), 1.04; meta DM Sans 500, 0.72rem, 1.35): the carousel stay title, place, and “N of 29” counter.
 
 **The Flyposter Voice Rule.** On the root, Barlow Condensed carries every heading and stay name. DM Sans carries filters, facts, controls, descriptions, and all prose. Never set a paragraph in Barlow Condensed, and never replace the Atlas or Postcards display faces with it.
 
@@ -455,11 +509,11 @@ The shared shell is `min(100% - 5rem, 81.25rem)`, centered. Side margins narrow 
 
 **Root desk.** The header is a two-column pinned paper strip: title and Share. The old section navigation is hidden. The body is one wide stays sheet, not a two-column wall. Search and country share a two-column row; the filter toolbar spans beneath them. The bottom of the sheet holds the comparison table, the Outside Europe disclosure, and the sticky results bar.
 
-**Filters.** Trip essentials and More filters form one filter system. More filters is a native `<details>`: open by default above 820px, closed at and below 820px. `app.js` mirrors the open state onto the `.advanced-body` `hidden` attribute, a simple fallback for renderers that do not fully honor a closed details body. The open body is a grid of `repeat(auto-fit, minmax(11.5rem, 1fr))` checks and selects, with a helper reading "Unconfirmed means the listing did not say either way." The active-filter count is a green 1.45rem pill. Checked labels use the green filter wash and an inset green rule; the select chevron is the shared 12×8 ink glyph.
+**Filters.** Trip essentials and More filters form one filter system. More filters is a native `<details>` and is closed by default at every viewport; `app.js` mirrors the open state onto `.advanced-body` `hidden`. Trip essentials sets exactly five conditions: pairs/groups, 3 meals every day, 2+ days off, confirmed basic-or-fast Wi-Fi, and 4+ rating. It never opens the disclosure. Its pressed state is derived from those values and survives sort changes. The open body is a grid of `repeat(auto-fit, minmax(11.5rem, 1fr))` checks and selects. The summary shows the active count as a green 1.45rem pill or, when results exist, a `N results · M filters` summary plus named chips (Pairs, 3 meals, 2+ off, Private room, Bikes, Cautions, Include unconfirmed, Wi-Fi/Fast Wi-Fi, 4+). Clear filters resets every advanced value, sort, search, country, and Shortlist state and closes the disclosure. The helper says "Unconfirmed means the listing did not state it"; the larger-group hint says larger groups must be confirmed with the host.
 
-**Results bar and table.** The results bar is a 44px Warm Paper strip, sticky at 5.5rem below the viewport top and at 0.75rem once the header stops being sticky at 820px. It holds the count, Clear filters or Browse stays, Copy shortlist, and the Shortlist tally, and releases at the end of the Worldpackers section. The desktop table has six columns in source order and these widths: Stay 48%, Minimum 10%, Group 10%, Reviews 11%, Host fee 9%, Shortlist 12%. At 820px the widths rebalance to 46/10/10/10/12/12.
+**Results bar and table.** The results bar is a 44px Warm Paper strip. Its top is `var(--tally-offset, 5.5rem)`: the desk header height is 5.5rem, and the offset becomes 0.75rem at 820px and below. The sticky comparison head starts at `calc(var(--tally-offset) + var(--tally-h))` with `--tally-h: 3.35rem`. It holds the count, Clear filters or Browse stays, Copy shortlist, and the Shortlist tally, and releases at the end of the Worldpackers section. The desktop table has six columns in source order and these widths: Stay 48%, Minimum 10%, Group 10%, Reviews 11%, Host fee 9%, Shortlist 12%. At 820px the widths rebalance to 44/11/10/11/11/13. Table headers are 0.75rem. The header row is sticky only above 640px; at 640px and below it becomes a non-sticky flex label row and still carries Minimum terms. Minimum shows whole days from the profile (`N day`/`N days`), while the insight keeps the original listed minimum. Host fee shows an exact Euro weekly amount (daily × 7, or the listed weekly amount); the insight keeps the original listed fee.
 
-**Photography and facts.** Rows pair a 4:3 stay photo with the linked name, place dot, description, and the Room, meals & notes disclosure. Photos are `clamp(10.5rem, 12vw, 11.5rem)` at 1100px and up, `clamp(7rem, 9vw, 8rem)` by default, 6rem at 1000px, `clamp(6.75rem, 11vw, 8rem)` at 820px, and 7rem on phones. All 29 carry descriptive alt text from `stay-photos.js`, lazy loading, and async decoding. The photo itself is a dialog trigger; the listing name remains a direct Worldpackers link.
+**Photography and facts.** Rows pair a 4:3 table thumbnail with the linked name, place dot, description, and the Room, meals & notes disclosure. Table thumbs are `clamp(10.5rem, 12vw, 11.5rem)` at 1100px and up, `clamp(7rem, 9vw, 8rem)` by default, 6rem at 1000px, `clamp(6.75rem, 11vw, 8rem)` at 820px, and 7rem on phones. All 29 carry descriptive alt text from `stay-photos.js`, lazy loading, and async decoding. The photo is a carousel trigger; the record’s true aspect ratio is used in the dialog rather than the table’s 4:3 crop. The listing name remains a direct Worldpackers link.
 
 **Phones.** At 640px the table head becomes a flex label row and each body row becomes a two-track grid: a full-width Stay, then Minimum and Shortlist. Group, Host fee, and Reviews are hidden as columns. Group and fee values join Minimum as inline "·" terms, and the review summary joins them through `.review-terms`. Stay names are 1.08rem, descriptions 0.88rem, locations 0.75rem. At 460px the name cell keeps a 7.25rem photo beside the heading, moves the description below both, and drops insight facts to one column. At 400px the share popover narrows to `min(20rem, calc(100vw - 2.5rem))`.
 
@@ -473,11 +527,13 @@ The shared shell is `min(100% - 5rem, 81.25rem)`, centered. Side margins narrow 
 
 **The Unknown-Not-False Rule.** A null profile value means unconfirmed; false means a known no. Include unconfirmed details may admit nulls but never false. Never render unknown as “no” or as a fact.
 
+**The Visible Facts Rule.** Search uses only visible stay facts and human profile facts. Metadata keys, null/schema terms, and amenities not confirmed by the profile never become search text.
+
 ## Elevation & Depth
 
 Atlas is flat: borders, tinted map fields, and the dark header. Postcards is nearly flat: travel photographs and the deep teal feature carry depth, with one short shadow on postcard thumbnails.
 
-The root is a hybrid. Paper sits on cork with a hard 1px contact edge and a long, low shadow. Photographs get a short directional shadow and a 3px paper frame. The sticky results strip has a shallow drop. The photo viewer is the one lifted surface: a Warm Paper sheet over a 55% ink scrim with a 2.5px backdrop blur and a long low shadow. No glass panels or floating rounded cards.
+The root is a hybrid. Paper sits on cork with a hard 1px contact edge and a long, low shadow. Photographs get a short directional shadow and a 3px paper frame. The sticky results strip has a shallow drop. The photo carousel is the one lifted surface: a Warm Paper sheet over a 55% ink scrim with a 2.5px backdrop blur and a long low shadow. No glass panels or floating rounded cards.
 
 ### Shadow Vocabulary
 
@@ -487,7 +543,7 @@ The root is a hybrid. Paper sits on cork with a hard 1px contact edge and a long
 - **Share popover** (`0 2px 4px -1px rgba(30, 27, 24, 0.25), 0 18px 30px -20px rgba(30, 27, 24, 0.6)`): the open share panel.
 - **Share summary** (`1px 2px 5px -3px rgba(30, 27, 24, 0.55)`): closed Share.
 - **Results bar** (`0 7px 12px -10px rgba(30, 27, 24, 0.5)`): the sticky strip.
-- **Photo viewer** (`0 2px 4px -1px rgba(30, 27, 24, 0.28), 0 24px 48px -24px rgba(30, 27, 24, 0.7)`): the native dialog.
+- **Photo carousel** (`0 2px 4px -1px rgba(30, 27, 24, 0.28), 0 24px 48px -24px rgba(30, 27, 24, 0.7)`): the native dialog.
 - **Pushpin** (`inset 1px 1px 1px rgba(251, 247, 238, 0.55), 0 1px 2px rgba(0, 0, 0, 0.42)`): every drawn pin head.
 - **Postcard thumbnail** (`0 2px 6px #173e382b`): the floating Postcards stay photo.
 
@@ -495,7 +551,7 @@ The root is a hybrid. Paper sits on cork with a hard 1px contact edge and a long
 
 ## Shapes
 
-The root is square. Sheets, filters, buttons, the table, insight row, results bar, and photo viewer use 2px radii. Stay images are 4:3. The advanced-filter count is a 1rem pill; the tally, location dots, pin heads, and thread ends are circles. Checkboxes are 1.1rem with a 2px checked field. No pill buttons, rounded cards, or soft blobs.
+The root is square. Sheets, filters, buttons, the table, insight row, results bar, and photo carousel use 2px radii. Stay images are 4:3. The advanced-filter count is a 1rem pill; the tally, location dots, pin heads, and thread ends are circles. Checkboxes are 1.1rem with a 2px checked field. No pill buttons, rounded cards, or soft blobs.
 
 Atlas uses 0.5rem on controls, 0.8rem on the map frame, and a 1.35rem marker pill. Postcards uses 0.35rem on controls and thumbnails, and 0.8rem on large travel cards. Borders are 1px; rules are 1px, with 1.5px ink rules under the desk heading and table header.
 
@@ -528,7 +584,7 @@ Root controls are compact, uppercase, and rectangular. Atlas keeps lilac and plu
 - **Shadow strategy:** See Elevation & Depth. Atlas is flat.
 - **Borders:** One hairline at desk border strength; 1.5px ink under the heading and table header; the results bar closes with a 1px rule.
 - **Internal padding:** The stays sheet uses `clamp(1.3rem, 2.4vw, 2rem)`; photo frames use 3px of paper.
-- **Photography:** 29 local stay photos, 4:3, lazy/async, with descriptive alt. Postcards keeps its own General travel images; Atlas General travel is text-only.
+- **Photography:** 29 local stay covers, lazy/async, with descriptive alt. Table thumbs use 4:3 crops; the carousel uses each record’s true ratio. Postcards keeps its own General travel images; Atlas General travel is text-only.
 
 ### Inputs / Fields
 
@@ -545,29 +601,41 @@ Root controls are compact, uppercase, and rectangular. Atlas keeps lilac and plu
 
 ### Signature Components
 
-**Filter system.** Trip essentials and More filters are one system. The preset sets pairs, 3 meals every day, 2+ days off, Wi-Fi at basic or fast, and rating 4+, producing 18 of 27 European stays from the current profiles. Advanced filters add private room, bikes, include-unconfirmed, Wi-Fi level, minimum rating, and sort. Include unconfirmed admits null but never false; meals-every-day rejects a known exception; rating needs a finite value. Sorts are original order, highest rated, most reviews, and shortest minimum, with unknown values last and original order as the tie-break. Any manual advanced change or sort clears the preset’s pressed state.
+**Filter system.** Trip essentials and More filters are one system. The preset sets exactly five conditions — pairs/groups, 3 meals every day, 2+ days off, confirmed basic-or-fast Wi-Fi, and 4+ rating — producing 18 of 27 European stays from the current profiles, and leaves the disclosure closed. Advanced filters add private room, bikes, Has cautions, include-unconfirmed, Wi-Fi level, minimum rating, and sort. The preset pressed state is derived from those values, so it persists through sort changes. The summary shows either the green active count or `N results · M filters` plus the named chips. Full Clear filters resets every filter, sort, search, country, and Shortlist state and closes the disclosure. Has cautions uses only a genuine non-empty `profile.cautions` array; arbitrary flags do not count. Include unconfirmed admits null but never false; meals-every-day rejects a known exception; rating needs a finite value. Sorts are original order, highest rated, most reviews, and shortest minimum, with unknown values last and original order as the tie-break. Search covers visible stay facts and human profile facts only; metadata keys, null/schema terms, and amenity mentions contradicted by a non-confirmed profile are not searchable.
 
-**Hostel Wall comparison table.** A real `<table>` with a visually hidden caption and one row per European stay. Source order is Stay, Minimum, Group, Reviews, Host fee, Shortlist. Stay is a grid with photo, linked name, place dot, description, and the Room, meals & notes disclosure. Reviews show a linked rating and count, add "External reviews, not Worldpackers" when the source is aggregated, and otherwise say "No reviews listed". At 640px the row becomes the two-track mobile layout described in Layout, with `.review-terms` carrying the review summary into Minimum. The last row closes with a 1.5px rule. Do not replace it with a div grid.
+**Hostel Wall comparison table.** A real `<table>` with a visually hidden caption and one row per European stay. Source order is Stay, Minimum, Group, Reviews, Host fee, Shortlist. Table Minimum is a whole-day label from `profile.minDays`; the insight preserves the original listed minimum as “Listed minimum”. Table Host fee is normalized to an exact Euro weekly figure (daily × 7 or the listed weekly amount); the insight preserves the original listed fee. Stay is a grid with photo, linked name, place dot, description, and the Room, meals & notes disclosure. Reviews show a linked rating and count, add "External reviews, not Worldpackers" when the source is aggregated, and otherwise say "No reviews listed". At 640px the row becomes the two-track mobile layout described in Layout, with `.review-terms` carrying the review summary into Minimum. The last row closes with a 1.5px rule. Do not replace it with a div grid.
 
-**Stay insight.** A native disclosure summary "Room, meals & notes" sits under each stay description. Open, it shows work schedule, meals, days off, internet, bikes, accommodation, and reviews as a two-column fact list, then Notes & clarifications (for example, 105987’s private-room-versus-dorm assignment still needs confirmation), Cautions, Flags, and Evidence from the listing, and a checked-date plus Source & current terms link. At 460px facts collapse to one column.
+**Stay insight.** A native disclosure summary "Room, meals & notes" sits under each stay description, with a neutral per-row caution count built only from `profile.cautions.length`. It is text, not an alert. Open, it shows work schedule, meals, days off, internet, bikes, accommodation, reviews, the original listed minimum and the original listed fee as a two-column fact list, then Notes & clarifications (for example, 105987’s private-room-versus-dorm assignment still needs confirmation), Cautions, Flags, and Evidence from the listing, and a checked-date plus Source & current terms link. At 460px facts collapse to one column.
 
-**Photo viewer.** The stay photo is a link to a native `<dialog>` opened with `showModal`; the listing name remains a direct source link. The markup starts with a valid 70538 image and alt as a pre-script fallback, and `app.js` replaces both when opening another stay. The dialog is `min(56rem, calc(100vw - 1.5rem))` wide, max `calc(100dvh - 1.5rem)` tall, on a 55% ink scrim with 2.5px blur. The figure pads block `clamp(0.6rem, 1.6vw, 0.9rem)` and inline `clamp(0.6rem, 1.8vw, 1rem)`. The image keeps the record’s full `src`/`srcSet`, descriptive alt, and intrinsic width and height, and is presented at that record width with `max-width: 100%`, so narrow viewports scale it down instead of upscaling; the caption names the stay and place; the footer links Source & current terms and closes with a 44px button. Escape closes natively, focus returns to the photo trigger, and page scroll locks while open. If `showModal` is unavailable, the photo link falls back to opening the Worldpackers listing in a new tab.
+**Photo carousel.** A native `<dialog>` opened by `app.js`, with `photo-gallery.js` as an ES module imported by `desk-motion.js`. The carousel is one record of all 29 listing covers in `stays.js` order, irrespective of the active filters; each listing contributes one cover image, never its host’s full album. The inner group is `role="group"`, `aria-roledescription="carousel"`, and is explicitly labelled "All listing photos". The header carries the stay title, place, and a real "N of 29" counter; the footer keeps Source & current terms and native Close. Prev/next are native buttons. The thumbnail strip is a single roving tab stop with `aria-current` on the selected cover, arrow keys and Home/End navigate, and no fake tablist is used. An end-direction button keeps focus but uses `aria-disabled="true"` and ignores activation. A visually hidden `role="status"` announces the current counter. Escape closes natively, focus returns to the photo trigger, page scroll locks, and modified clicks still open the ordinary Worldpackers listing.
 
-**Sticky results bar.** A 44px paper strip with a 1px rule and soft drop. It holds the live count, Clear filters/Browse stays, Copy shortlist, and Shortlist. It starts 5.5rem below the viewport top, drops to 0.75rem at 820px, and ends with the Worldpackers section.
+**Carousel stage and states.** The static markup starts with the valid 70538 cover and alt until app/gallery paint. The stage is `height: auto` with `min-height: clamp(8rem, 24dvh, 11rem)`; `--stage-h: clamp(14rem, 52dvh, 32rem)` is only the cap used in the print-width calculation, not a fixed stage height. Each print carries `--photo-w` and `--photo-ar` from the current manifest record and is sized to `min(var(--photo-w), 100%, calc(var(--stage-h) * var(--photo-ar)))`; the image keeps the record’s full `src`/`srcSet` and alt, while the print wrapper, not the image, carries the intrinsic-size cap, so the border hugs the visible photo and a low-resolution 243px cover is never upscaled. The carousel figure pads block `0.6rem 0.45rem` and inline `clamp(2.9rem, 7vw, 3.8rem)` to clear the 44px arrows; when nav buttons sit inside the stage, inline padding resets to 0. The title/place caption sits in the dialog header above the stage and thumbnails below the scroll area, so the rows do not collide; the middle `.photo-scroll` handles short landscape screens. Navigation and thumbnails are 44px targets. Touch or pen swipes advance only past `abs(dx) >= 36`, `abs(dx) > 1.25 * abs(dy)`, and `abs(dy) < 60`; the stage keeps native `pan-y`, so vertical scrolling remains native. Active thumbnails are manually centred with native horizontal scroll. If the gallery module is blocked, `app.js` still opens and paints the selected record in the native dialog; if `showModal` is unavailable, the photo link falls back to the listing. Reduced motion makes the carousel states instant.
+
+**Sticky results bar.** A 44px paper strip with a 1px rule and soft drop. It holds the live count, Clear filters/Browse stays, Copy shortlist, and Shortlist. It starts at `var(--tally-offset)` (5.5rem, dropping to 0.75rem at 820px), ends with the Worldpackers section, and the table head sticks at `calc(var(--tally-offset) + 3.35rem)` only above 640px.
+
+**Shared shortlist.** The shortlist stays on this device under the original `the-long-way-shortlist` key. The Share panel labels it “Saved on this device · Copy for the group”; the copied text includes each saved listing’s source link, and a published share URL can carry a `?shortlist=` comma list that is validated against known ids, de-duplicated, and bounded to the list length. A received shared link shows a polite banner and does not overwrite local storage until the recipient makes a first save; that edit deliberately switches to their own list. A cross-tab `storage` update preserves the focused save control when possible and shows the update notice. Storage failure becomes visible and the next success hides it. Local pages show the publishing placeholder instead of a share URL. Other views link internally to Atlas and Postcards. There is no server, account, or live-collaboration claim.
 
 **Filter FLIP.** Filtering and sorting animate the `.name-cell` of changed rows, keyed by each row’s `data-stayId`. Moved cells get a capped 160px translate over 210ms and fade from 0.94; new cells rise 4px over 180ms from 0.82. At most 24 moved and 6 entering cells animate, shifts of 75% of the viewport or more are skipped, and scroll or resize invalidates the snapshot. Search renders are not animated. If no snapshot exists, the whole results list gets the older 260ms 6px rise. There is no per-row clip reveal.
 
-**Thread and tally.** On a fine pointer wider than 640px, saving draws the 2px riso-pink thread from bookmark to tally: 0.4s dash-in, 2.6-radius end dots at 320ms, tally scale pulse at 340ms, fade at 920ms. Coarse pointers and widths at or below 640px get only the 0.32s tally pulse. A trusted Outside Europe toggle fades from 0.86 and rises 5px over 240ms. The share panel arrives from 7px up and right. The photo viewer lifts its figure from the source rect over 260ms with a 220ms opacity settle. Reduced motion leaves every state change immediate.
+**Carousel motion.** Opening moves the actual print from the clicked photo’s rectangle without a clone: x/y/scale over 0.26s. An adjacent next/previous slide moves from ±14px with an opacity transition over 0.22s; a non-adjacent jump uses opacity only over 0.18s. Interrupted slides use `stop()` rather than `cancel()`, so the next slide starts from the measured current transform and opacity. The selected-thumb marker uses the actual spring `{ type: "spring", visualDuration: 0.3, bounce: 0 }`. Decode-to-paint is atomic with request-token and generation guards; a failed image keeps the previous slide visible and reports through the polite status. The decoded cache caps at six images and only immediate neighbours preload. There is no decode-all, scroll loop, or daily autoplay.
+
+**Supporting effects.** The results count settles only on a flagged, non-search render: 0.18s, opacity 0.5→1 and a 2px settle; initial and typing renders stay still. A save button presses to 0.98 over 0.09s and releases with the spring `{ visualDuration: 0.22, bounce: 0.15 }`; keyboard activation (`detail === 0`) releases any pressed state, and detached buttons are cleaned up. A user-opened stay-insight body unfolds over 0.2s from a 55% bottom clip with a 4px lift; closing is instant and programmatic opens stay still.
+
+**Thread and tally.** On a fine pointer wider than 640px, saving draws the 2px riso-pink thread from bookmark to tally: 0.4s dash-in, 2.6-radius end dots at 320ms, tally scale pulse at 340ms, fade at 920ms. Coarse pointers and widths at or below 640px get only the 0.32s tally pulse. A trusted Outside Europe toggle fades from 0.86 and rises 5px over 240ms. The share panel arrives from 7px up and right. Reduced motion leaves every state change immediate; the carousel keeps no photographic clip reveal.
 
 **Route-specific stay behavior.** The root and Atlas link stay names directly to Worldpackers. Postcards sets the stay name as a heading and keeps original listing links inside Details & reviews. In Postcards, Shortlist switches to saved stays, disables search and country, and offers Browse stays and Copy shortlist.
 
 **Postcard flight.** Clicking a destination photo in Postcards sends a short-lived copy toward the matching stay thumbnail, then draws a 2px red line under the opened details summary while rows settle. First-visit photos unclip and straighten; the nav marker slides under the active section. Reduced motion keeps jumps and disclosures immediate.
 
-**The Source-in-Reach Rule.** Every stay keeps its checked date and a Source & current terms link within reach: in the Room, meals & notes disclosure and in the photo viewer. A detail or photo without its source does not ship.
+**The One Collection Rule.** The carousel always contains all 29 covers in `stays.js` order, one cover per listing, regardless of the active filters. It is not a per-host album and not a filtered subset.
 
-**The Keyboard Focus Rule.** Keep a visible outline on every link, form field, button, and disclosure. Shared treatment is a 2px outline with a 3px offset. The root uses Wall Ink; Atlas uses plum with pale lilac on the dark header; Postcards uses red, including inside the deep teal feature card.
+**The Source-in-Reach Rule.** Every stay keeps its checked date and a Source & current terms link within reach: in the Room, meals & notes disclosure and in the photo carousel. A detail or photo without its source does not ship.
 
-**The One-Gesture Rule.** Motion is paper shifting: FLIP on changed name cells, one thread on desktop, a tally pulse on touch or narrow screens, a short Outside fade, and a photo lift. No per-row clip reveal, page-wide cascade, parallax, or looping decoration. Reduced motion makes every change immediate.
+**The Local Copy Rule.** A shared `?shortlist=` link is a copy, not live collaboration. Do not overwrite local storage until the recipient makes a first edit; keep the original storage key and the device-local wording.
+
+**The Keyboard Focus Rule.** Keep a visible outline on every link, form field, button, and disclosure. Shared treatment is a 2px outline with a 3px offset. The root uses Wall Ink; Atlas uses plum with pale lilac on the dark header; Postcards uses red, including inside the deep teal feature card. In the carousel, the thumbnails share one roving tab stop, arrows and Home/End navigate, and an end-direction arrow keeps focus while `aria-disabled` ignores activation.
+
+**The One-Gesture Rule.** Motion is paper shifting: FLIP on changed name cells, one thread on desktop, a tally pulse on touch or narrow screens, a short Outside fade, the carousel print/slide/marker, a small save press, and the insight unfold. No per-row clip reveal, repeated photographic clip, page-wide cascade, parallax, scroll loop, autoplay, or looping decoration. Reduced motion makes every change immediate.
 
 ## Do's and Don'ts
 
@@ -579,11 +647,18 @@ Root controls are compact, uppercase, and rectangular. Atlas keeps lilac and plu
 - **Do** keep room, meals, days off, Wi-Fi, bikes, reviews, and host fee comparable in the six-column table.
 - **Do** treat null as unconfirmed and false as a known no in every filter.
 - **Do** label aggregated external review counts as external and keep review links pointed at Worldpackers.
-- **Do** keep the checked date and Source & current terms in both stay insight and photo viewer.
+- **Do** keep the checked date and Source & current terms in both stay insight and the photo carousel.
 - **Do** keep Trip essentials, More filters, the 44px results bar, Search, Country, and Sort in the filter-first order.
-- **Do** keep the More filters disclosure open by default on desktop and closed at 820px and below.
-- **Do** keep the native photo dialog’s focus return, Escape close, scroll lock, `srcset`, and direct-link fallback.
-- **Do** keep FLIP for filtering and sorting, the desktop thread, and the tally-only pulse on touch or narrow screens.
+- **Do** keep the More filters disclosure closed by default at every viewport and preserve the derived active summary/chips.
+- **Do** keep all 29 covers in the carousel as one source-order collection, one cover per listing and independent of active filters.
+- **Do** keep the native dialog, prev/next/close/source, roving single thumbnail tab stop, arrows and Home/End, `aria-disabled` ends, and polite counter status.
+- **Do** keep the true record aspect ratio and pixel cap on the print wrapper, 44px targets, touch/pen-only swipe thresholds, native `pan-y`, and manual thumbnail centring.
+- **Do** keep decode-to-paint atomic, the six-image cache, adjacent-only preloads, and the selected-cover fallback when the gallery module is blocked.
+- **Do** keep the native dialog’s focus return, Escape close, scroll lock, `srcset`, and modified-click listing fallback.
+- **Do** keep advanced filters closed by default, with a derived preset, active summary/chips, genuine caution counts, and a full reset to all defaults.
+- **Do** keep table minimum/fee normalized while the insight preserves the original listed terms.
+- **Do** keep shared shortlists device-local until the recipient edits, with a polite received banner and no live-collaboration claim.
+- **Do** keep FLIP for filtering and sorting, the results-count settle, save press, insight unfold, desktop thread, and tally-only pulse on touch or narrow screens.
 - **Do** keep Atlas and Postcards inside their own palettes, General travel content, and route behavior.
 - **Do** keep photo rights and provenance in `assets/stays/README.md` and the raster `.json` sidecars.
 
@@ -593,9 +668,14 @@ Root controls are compact, uppercase, and rectangular. Atlas keeps lilac and plu
 - **Don't** claim a listing is available, bookable, or current beyond its checked snapshot.
 - **Don't** render a null profile value as false or a known no.
 - **Don't** present an aggregated external rating as a Worldpackers volunteer score.
+- **Don't** search metadata keys, null/schema terms, or unconfirmed amenities, and don’t count arbitrary flags as cautions.
+- **Don't** claim a live shared list, account, or server synchronization; a shared link is a device-local copy.
 - **Don't** use riso pink as a large background; the tally bubble and “Summer 2027” block are the only pink fills.
 - **Don't** turn the wall into rounded floating cards, glass panels, or gradient surfaces.
-- **Don't** add per-row clip reveals, page-wide cascades, parallax, or looping decoration.
+- **Don't** turn the carousel into per-host albums or a filtered subset of the table; it is all 29 covers in source order.
+- **Don't** use a fake tablist, disable or remove focus from an end arrow, or drop the polite counter.
+- **Don't** upscale a low-resolution record, put an intrinsic width cap back on the image, or detach the print’s border from the visible photo.
+- **Don't** add per-row clip reveals, repeated photographic clip, page-wide cascades, parallax, scroll loops, autoplay, or looping decoration.
 - **Don't** detach Shortlist from the results bar or let it follow past the Worldpackers section.
 - **Don't** replace the Stay/Minimum/Group/Reviews/Host fee/Shortlist source order or drop the mobile inline terms.
 - **Don't** list working `.impeccable` mock or review captures as shipping design assets.

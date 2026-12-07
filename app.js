@@ -5,13 +5,18 @@ const storageKey = "the-long-way-shortlist";
 const europeanStays = stays.filter((stay) => !stay.outside);
 const otherStays = stays.filter((stay) => stay.outside);
 const countries = [...new Set(europeanStays.map((stay) => stay.country))].sort();
-const saved = readShortlist();
+const importedShortlist = readSharedShortlist();
+let saved = importedShortlist.size ? new Set(importedShortlist) : readShortlist();
+let viewingShared = importedShortlist.size > 0;
 const expandedStays = new Set();
 const expandedInsights = new Set();
 const ideas = document.querySelector("[data-destinations]");
 const postcardLinks = new Map(ideas
   ? [...ideas.querySelectorAll(".destination-link")].map((link) => [link.hash.slice("#stay-".length), link])
   : []);
+
+const skipLink = document.querySelector(".skip-link");
+if (skipLink) skipLink.textContent = "Skip to stay comparison";
 
 function element(tag, className = "", text = "") {
   const node = document.createElement(tag);
@@ -35,6 +40,18 @@ function readShortlist() {
   }
 }
 
+function readSharedShortlist() {
+  try {
+    const parameter = new URL(location.href).searchParams.get("shortlist");
+    if (!parameter) return new Set();
+    const valid = new Set(stays.map((stay) => stay.id));
+    const ids = parameter.split(",").map((id) => id.trim()).filter((id) => valid.has(id));
+    return new Set(ids.slice(0, stays.length));
+  } catch {
+    return new Set();
+  }
+}
+
 function listingUrl(stay) {
   return stay.url || `https://www.worldpackers.com/positions/${stay.id}`;
 }
@@ -44,6 +61,9 @@ function externalLink(name, url, className = "") {
   anchor.href = url;
   anchor.target = "_blank";
   anchor.rel = "noopener";
+  if (name.trim() && !anchor.hasAttribute("aria-label")) {
+    anchor.setAttribute("aria-label", `${name} (opens in a new tab)`);
+  }
   return anchor;
 }
 
@@ -96,6 +116,26 @@ function stayProfile(stay) {
   }
   const profile = profiles?.[stay.id];
   return profile && typeof profile === "object" ? profile : null;
+}
+
+function photoSlideFor(stay) {
+  const record = stayPhotoRecord(stay.id);
+  if (!record) return null;
+  const profile = stayProfile(stay);
+  return {
+    id: stay.id,
+    stay,
+    record,
+    sourceUrl: profile?.sourceUrl || listingUrl(stay),
+  };
+}
+
+// The carousel is a record of the whole checked list, not the current filter
+// view. Source order is the order of stays.js; all 29 normally have a photo.
+const photoSlides = stays.map(photoSlideFor).filter(Boolean);
+
+function photoSlideIndex(stayId) {
+  return photoSlides.findIndex((slide) => slide.id === stayId);
 }
 
 function hideStayPhoto(frame) {
@@ -299,7 +339,7 @@ function makeReviewCell(stay) {
     return cell;
   }
   const link = externalLink("", `https://www.worldpackers.com/positions/${stay.id}/reviews`, "review-link");
-  link.setAttribute("aria-label", `${summary.rating.toFixed(1)} out of 5 from ${summary.count} ${summary.count === 1 ? "review" : "reviews"}`);
+  link.setAttribute("aria-label", `${summary.rating.toFixed(1)} out of 5 from ${summary.count} ${summary.count === 1 ? "review" : "reviews"} (opens in a new tab)`);
   link.append(
     element("span", "stay-rating", `${summary.rating.toFixed(1)}/5`),
     element("span", "review-count", `${summary.count} ${summary.count === 1 ? "review" : "reviews"}`),
@@ -385,7 +425,11 @@ function makeStayInsight(stay) {
   const details = element("details", "stay-insight");
   details.dataset.stayInsight = stay.id;
   details.open = expandedInsights.has(stay.id);
-  details.append(element("summary", "stay-insight-summary", "Room, meals & notes"));
+  const summary = element("summary", "stay-insight-summary");
+  summary.append(element("span", "stay-insight-title", "Room, meals & notes"));
+  const cautions = cautionCount(profile);
+  summary.append(element("span", cautions ? "stay-caution-count" : "stay-caution-count is-empty", `${cautions} ${cautions === 1 ? "caution" : "cautions"}`));
+  details.append(summary);
   const body = element("div", "stay-insight-body");
 
   if (!profile) {
@@ -405,6 +449,9 @@ function makeStayInsight(stay) {
     addFact("Bikes", bikesText(profile));
     addFact("Accommodation", lodgingText(profile));
     addFact("Reviews", reviewsInsightText(stay));
+    if (stay.minimum) addFact("Listed minimum", stay.minimum);
+    const listedFee = profile.hostFee?.raw || stay.fee;
+    if (listedFee) addFact("Listed fee", listedFee);
     if (facts.childElementCount) body.append(facts);
 
     if (profile.notes?.length) body.append(insightList("Notes & clarifications", "stay-insight-notes", profile.notes));
@@ -452,6 +499,60 @@ function stayAmenities(stay) {
   return parts.join(" · ");
 }
 
+function minimumDaysLabel(stay, profile) {
+  const minDays = profile ? Number(profile.minDays) : NaN;
+  if (Number.isFinite(minDays) && minDays > 0) {
+    return `${minDays} ${minDays === 1 ? "day" : "days"}`;
+  }
+  return stay.minimum || "—";
+}
+
+function weeklyFeeLabel(stay, profile) {
+  const fee = profile?.hostFee;
+  const amount = Number(fee?.amount);
+  if (Number.isFinite(amount) && amount > 0) {
+    const weekly = fee.per === "week" ? amount : fee.per === "day" ? amount * 7 : null;
+    if (weekly != null) return `€${weekly}/week`;
+  }
+  return stay.fee || "";
+}
+
+function stripAmenityMentions(text, profile) {
+  let value = text;
+  if (profile.wifi !== true) value = value.replace(/wi[-\s]?fi/gi, "");
+  if (profile.bikes !== true) value = value.replace(/\bbikes?\b/gi, "");
+  return value;
+}
+
+function profileSearchParts(profile) {
+  if (!profile) return [];
+  const parts = [];
+  if (profile.lodging) parts.push(profile.lodging);
+  if (profile.hoursPerWeek != null) parts.push(`${profile.hoursPerWeek} hours per week`);
+  if (profile.hoursPerDay != null) parts.push(`${profile.hoursPerDay} hours per day`);
+  if (profile.mealsPerDay != null) {
+    parts.push(`${profile.mealsPerDay} ${profile.mealsPerDay === 1 ? "meal" : "meals"} per day`);
+  }
+  if (profile.mealsEveryDay === true) parts.push("meals every day");
+  if (profile.daysOffPerWeek != null) parts.push(`${profile.daysOffPerWeek} days off per week`);
+  const rating = Number(profile.rating);
+  if (Number.isFinite(rating)) parts.push(`${rating} out of 5 rating`);
+  const reviewCount = Number(profile.reviewCount);
+  if (Number.isFinite(reviewCount) && reviewCount > 0) parts.push(`${reviewCount} reviews`);
+  if (profile.wifi === true) {
+    parts.push(profile.wifiQuality === "fast" ? "Wi-Fi fast wifi" : "Wi-Fi wifi");
+  }
+  if (profile.bikes === true) parts.push("Bikes available");
+  if (profile.privateRoom === true) parts.push("Private room");
+  for (const note of profile.notes || []) parts.push(stripAmenityMentions(note, profile));
+  for (const caution of profile.cautions || []) parts.push(stripAmenityMentions(caution, profile));
+  return parts;
+}
+
+function cautionCount(profile) {
+  return Array.isArray(profile?.cautions) ? profile.cautions.length : 0;
+}
+
 function makeStayTable(items) {
   const table = element("table", "stay-table");
   const caption = element("caption", "visually-hidden", "Compare Worldpackers stays");
@@ -468,11 +569,14 @@ function makeStayTable(items) {
   for (const stay of items) {
     const row = element("tr");
     row.dataset.stayId = stay.id;
+    const profile = stayProfile(stay);
+    const minLabel = minimumDaysLabel(stay, profile);
+    const feeLabel = weeklyFeeLabel(stay, profile);
     const name = element("td", "name-cell");
     name.append(makeStayHeading(stay), element("p", "stay-description", stay.description), makeStayInsight(stay));
-    const minimum = element("td", "minimum-cell", stay.minimum);
+    const minimum = element("td", "minimum-cell", minLabel);
     minimum.append(element("span", "mobile-terms", stay.pairs ? "Pairs welcome" : "Solo only"));
-    if (stay.fee) minimum.append(element("span", "mobile-terms host-fee", `${stay.fee} host fee`));
+    if (feeLabel) minimum.append(element("span", "mobile-terms host-fee", `${feeLabel} host fee`));
     const summary = reviewSummary(stay);
     const reviewTerms = element("span", "mobile-terms review-terms");
     if (summary) {
@@ -486,7 +590,7 @@ function makeStayTable(items) {
     minimum.append(reviewTerms);
     const group = element("td", "group-col", stay.pairs ? "Pairs welcome" : "Solo only");
     const review = makeReviewCell(stay);
-    const fee = element("td", `fee-col${stay.fee ? " host-fee" : ""}`, stay.fee || "—");
+    const fee = element("td", `fee-col${feeLabel ? " host-fee" : ""}`, feeLabel || "—");
     const save = element("td", "save-col");
     save.append(makeSaveButton(stay));
     row.append(name, minimum, group, review, fee, save);
@@ -501,14 +605,16 @@ const deskFilterBar = layout === "desk" ? `
   <div class="filter-toolbar">
     <button type="button" class="control filter-preset" id="essentials-toggle" aria-pressed="false" aria-controls="stay-results">Trip essentials</button>
     <details class="advanced-filters" id="advanced-filters">
-      <summary class="control advanced-summary" aria-controls="stay-results">More filters <span id="advanced-filter-count" class="filter-count"></span></summary>
+      <summary class="control advanced-summary" aria-controls="stay-results">More filters <span id="advanced-filter-count" class="filter-count"></span><span id="advanced-result-summary" class="filter-summary" hidden></span><span id="advanced-chips" class="filter-chips" hidden></span></summary>
       <div class="advanced-body">
-        <label class="filter-check"><input type="checkbox" id="filter-pairs" name="pairs"> <span>Pairs welcome</span></label>
+        <label class="filter-check"><input type="checkbox" id="filter-pairs" name="pairs" aria-describedby="pairs-hint"> <span>Pairs &amp; groups (2 people)</span></label>
         <label class="filter-check"><input type="checkbox" id="filter-meals" name="meals"> <span>3 meals every day</span></label>
         <label class="filter-check"><input type="checkbox" id="filter-days-off" name="daysOff"> <span>2+ days off</span></label>
         <label class="filter-check"><input type="checkbox" id="filter-private-room" name="privateRoom"> <span>Private room available</span></label>
         <label class="filter-check"><input type="checkbox" id="filter-bikes" name="bikes"> <span>Bikes available</span></label>
+        <label class="filter-check"><input type="checkbox" id="filter-has-cautions" name="hasCautions"> <span>Has cautions</span></label>
         <label class="filter-check"><input type="checkbox" id="filter-include-unknown" name="includeUnknown"> <span>Include unconfirmed details</span></label>
+        <p class="filter-helper" id="pairs-hint">Pairs &amp; groups (2 people); larger groups must be confirmed with the host.</p>
         <label class="filter-field">
           <span>Wi-Fi</span>
           <select id="filter-wifi" name="wifi">
@@ -537,6 +643,7 @@ const deskFilterBar = layout === "desk" ? `
         </label>
       </div>
     </details>
+    <p class="filter-helper" id="filter-fallback" hidden>Detailed stay facts are unavailable on this device. Basic search and shortlist still work.</p>
   </div>
 ` : "";
 
@@ -576,6 +683,14 @@ if (layout === "desk") {
   const resultsBar = staysSection.querySelector(".results-bar");
   const shortlistToggle = staysSection.querySelector("#shortlist-toggle");
   if (resultsBar && shortlistToggle) resultsBar.append(shortlistToggle);
+  if (viewingShared) {
+    const banner = element("p", "shared-shortlist-banner");
+    banner.id = "shared-shortlist-banner";
+    banner.setAttribute("role", "status");
+    banner.textContent = "You're viewing a shortlist shared by link. It has not replaced the stays saved on this device. Your first save will update this device's list.";
+    if (resultsBar) resultsBar.before(banner);
+    else staysSection.prepend(banner);
+  }
 }
 
 const search = document.querySelector("#stay-search");
@@ -598,16 +713,30 @@ const deskFilterControls = layout === "desk" ? {
   essentials: document.querySelector("#essentials-toggle"),
   advanced: document.querySelector("#advanced-filters"),
   count: document.querySelector("#advanced-filter-count"),
+  resultSummary: document.querySelector("#advanced-result-summary"),
+  chips: document.querySelector("#advanced-chips"),
+  fallback: document.querySelector("#filter-fallback"),
   pairs: document.querySelector("#filter-pairs"),
   meals: document.querySelector("#filter-meals"),
   daysOff: document.querySelector("#filter-days-off"),
   privateRoom: document.querySelector("#filter-private-room"),
   bikes: document.querySelector("#filter-bikes"),
+  hasCautions: document.querySelector("#filter-has-cautions"),
   includeUnknown: document.querySelector("#filter-include-unknown"),
   wifi: document.querySelector("#filter-wifi"),
   rating: document.querySelector("#filter-rating"),
   sort: document.querySelector("#filter-sort"),
 } : null;
+
+function profilesAvailable() {
+  try {
+    return typeof stayFilterProfiles !== "undefined"
+      && stayFilterProfiles !== null
+      && typeof stayFilterProfiles === "object";
+  } catch {
+    return false;
+  }
+}
 
 function activeDeskFilters() {
   const controls = deskFilterControls;
@@ -618,6 +747,7 @@ function activeDeskFilters() {
     daysOff: controls.daysOff.checked,
     privateRoom: controls.privateRoom.checked,
     bikes: controls.bikes.checked,
+    hasCautions: controls.hasCautions.checked,
     includeUnknown: controls.includeUnknown.checked,
     wifi: controls.wifi.value,
     rating: controls.rating.value === "" ? null : Number(controls.rating.value),
@@ -633,18 +763,66 @@ function countDeskFilters(filters) {
     filters.daysOff,
     filters.privateRoom,
     filters.bikes,
+    filters.hasCautions,
     filters.includeUnknown,
     filters.wifi !== "",
     filters.rating != null,
   ].filter(Boolean).length;
 }
 
-function updateAdvancedCount() {
+function filterChips(filters) {
+  const chips = [];
+  if (filters.pairs) chips.push("Pairs");
+  if (filters.meals) chips.push("3 meals");
+  if (filters.daysOff) chips.push("2+ off");
+  if (filters.privateRoom) chips.push("Private room");
+  if (filters.bikes) chips.push("Bikes");
+  if (filters.hasCautions) chips.push("Cautions");
+  if (filters.includeUnknown) chips.push("Include unconfirmed");
+  if (filters.wifi === "fast") chips.push("Fast Wi-Fi");
+  else if (filters.wifi === "basic") chips.push("Wi-Fi");
+  if (filters.rating != null) chips.push(`${filters.rating}+`);
+  return chips;
+}
+
+function essentialsActive() {
+  const controls = deskFilterControls;
+  if (!controls?.pairs) return false;
+  return controls.pairs.checked
+    && controls.meals.checked
+    && controls.daysOff.checked
+    && controls.wifi.value === "basic"
+    && controls.rating.value === "4"
+    && !controls.privateRoom.checked
+    && !controls.bikes.checked
+    && !controls.hasCautions.checked
+    && !controls.includeUnknown.checked;
+}
+
+function syncEssentialsPressed() {
+  deskFilterControls?.essentials?.setAttribute("aria-pressed", String(essentialsActive()));
+}
+
+function updateAdvancedMeta(resultCount = null) {
   const controls = deskFilterControls;
   if (!controls?.count) return;
-  const count = countDeskFilters(activeDeskFilters());
+  const filters = activeDeskFilters();
+  const count = countDeskFilters(filters);
   controls.count.textContent = count > 0 ? String(count) : "";
   controls.advanced?.classList.toggle("has-active-filters", count > 0);
+
+  if (controls.resultSummary) {
+    const showSummary = count > 0 && resultCount != null;
+    controls.resultSummary.hidden = !showSummary;
+    controls.resultSummary.textContent = showSummary
+      ? `${resultCount} ${resultCount === 1 ? "result" : "results"} · ${count} ${count === 1 ? "filter" : "filters"}`
+      : "";
+  }
+  if (controls.chips) {
+    controls.chips.hidden = count === 0;
+    controls.chips.replaceChildren(...(count ? filterChips(filters) : []).map((text) => element("span", "filter-chip", text)));
+  }
+  syncEssentialsPressed();
 }
 
 function applyEssentials() {
@@ -655,11 +833,10 @@ function applyEssentials() {
   controls.daysOff.checked = true;
   controls.privateRoom.checked = false;
   controls.bikes.checked = false;
+  controls.hasCautions.checked = false;
   controls.includeUnknown.checked = false;
   controls.wifi.value = "basic";
   controls.rating.value = "4";
-  controls.essentials.setAttribute("aria-pressed", "true");
-  updateAdvancedCount();
 }
 
 function clearEssentialsValues() {
@@ -670,25 +847,22 @@ function clearEssentialsValues() {
   controls.daysOff.checked = false;
   controls.wifi.value = "";
   controls.rating.value = "";
-  controls.essentials.setAttribute("aria-pressed", "false");
-  updateAdvancedCount();
-}
-
-function clearEssentialsPressed() {
-  deskFilterControls?.essentials?.setAttribute("aria-pressed", "false");
 }
 
 function resetDeskFilters() {
   const controls = deskFilterControls;
   if (!controls?.pairs) return;
-  for (const control of [controls.pairs, controls.meals, controls.daysOff, controls.privateRoom, controls.bikes, controls.includeUnknown]) {
+  for (const control of [controls.pairs, controls.meals, controls.daysOff, controls.privateRoom, controls.bikes, controls.hasCautions, controls.includeUnknown]) {
     control.checked = false;
   }
   controls.wifi.value = "";
   controls.rating.value = "";
   controls.sort.value = "";
-  controls.essentials.setAttribute("aria-pressed", "false");
-  updateAdvancedCount();
+  if (controls.advanced) {
+    controls.advanced.open = false;
+    const body = controls.advanced.querySelector(".advanced-body");
+    if (body) body.hidden = true;
+  }
 }
 
 function matchesDeskFilters(stay, filters, profile) {
@@ -702,6 +876,8 @@ function matchesDeskFilters(stay, filters, profile) {
 
   const bikes = profile ? profile.bikes : null;
   if (filters.bikes && bikes !== true && !(filters.includeUnknown && bikes === null)) return false;
+
+  if (filters.hasCautions && !(profile && Array.isArray(profile.cautions) && profile.cautions.length > 0)) return false;
 
   if (filters.wifi) {
     const wifi = profile ? profile.wifi : null;
@@ -757,51 +933,101 @@ function sortStays(items, sort) {
 const photoDialog = document.querySelector("#stay-photo-dialog");
 const photoDialogImage = document.querySelector("#stay-photo-image");
 const photoDialogCaption = document.querySelector("#stay-photo-caption");
+const photoDialogPlace = document.querySelector("#stay-photo-place");
+const photoDialogCount = document.querySelector("#stay-photo-count");
 const photoDialogSource = document.querySelector("#stay-photo-source");
+const photoDialogStage = photoDialog?.querySelector(".photo-stage") || null;
+const photoDialogPrint = photoDialog?.querySelector(".photo-print") || null;
 let photoTrigger = null;
 let photoLock = false;
 let photoOverflow = "";
 
+function photoNumber(value) {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? Math.round(number) : 0;
+}
+
+function paintPhotoDialogSlide(slide, index, total) {
+  const { stay, record } = slide;
+  const source = record?.src || "";
+  if (!source) return false;
+
+  const width = photoNumber(record?.width) || 640;
+  const height = photoNumber(record?.height) || 480;
+  const ratio = width / height;
+  const alt = typeof record?.alt === "string" && record.alt.trim() ? record.alt : stay.title;
+
+  // Sizes first, then the full srcSet, then src: the browser can pick the
+  // record's real 243/320/640 file without first downloading the wrong one.
+  const sizes = typeof record?.sizes === "string" && record.sizes.trim()
+    ? record.sizes.trim()
+    : `${width}px`;
+  const srcSet = record?.srcSet || record?.srcset;
+  photoDialogImage.sizes = sizes;
+  if (typeof srcSet === "string" && srcSet.trim()) photoDialogImage.srcset = srcSet.trim();
+  else photoDialogImage.removeAttribute("srcset");
+  photoDialogImage.src = source;
+  photoDialogImage.alt = alt;
+  photoDialogImage.width = width;
+  photoDialogImage.height = height;
+  photoDialogImage.decoding = "async";
+
+  // Old versions wrote inline image widths. Those are deliberately cleared;
+  // the print wrapper now carries the intrinsic size for every slide.
+  photoDialogImage.style.removeProperty("width");
+  photoDialogImage.style.removeProperty("max-width");
+  photoDialogImage.style.removeProperty("height");
+  if (photoDialogPrint) {
+    photoDialogPrint.style.setProperty("--photo-w", `${width}px`);
+    photoDialogPrint.style.setProperty("--photo-ar", String(ratio));
+  }
+
+  photoDialogCaption.textContent = stay.title;
+  if (photoDialogPlace) {
+    photoDialogPlace.textContent = [stay.place, stay.country].filter(Boolean).join(", ");
+  }
+  if (photoDialogCount) photoDialogCount.textContent = `${index + 1} of ${total}`;
+  if (photoDialogSource) {
+    photoDialogSource.href = slide.sourceUrl || listingUrl(stay);
+    photoDialogSource.textContent = "Source & current terms";
+    photoDialogSource.title = `Open the Worldpackers listing for ${stay.title}`;
+    photoDialogSource.setAttribute("aria-label", "Source & current terms (opens in a new tab)");
+  }
+  if (photoDialogStage) photoDialogStage.setAttribute("aria-label", `Photo ${index + 1} of ${total}: ${alt}`);
+  photoDialog.dataset.photoIndex = String(index);
+  return true;
+}
+
 function openStayPhoto(link, stay) {
   if (!photoDialog || !photoDialogImage || typeof photoDialog.showModal !== "function") return;
   const record = stayPhotoRecord(stay.id);
-  const profile = stayProfile(stay);
   const thumb = link.querySelector("img");
   const source = record?.src || thumb?.currentSrc || thumb?.src || "";
   if (!source) return;
 
-  photoDialogImage.src = source;
-  const srcSet = record?.srcSet || record?.srcset || thumb?.getAttribute("srcset");
-  if (srcSet) photoDialogImage.srcset = srcSet;
-  else photoDialogImage.removeAttribute("srcset");
-  photoDialogImage.alt = record?.alt || thumb?.alt || stay.title;
-  const width = Math.round(Number(record?.width ?? thumb?.naturalWidth));
-  const height = Math.round(Number(record?.height ?? thumb?.naturalHeight));
-  const hasWidth = Number.isFinite(width) && width > 0;
-  const hasHeight = Number.isFinite(height) && height > 0;
-  if (hasWidth) photoDialogImage.width = width;
-  else photoDialogImage.removeAttribute("width");
-  if (hasHeight) photoDialogImage.height = height;
-  else photoDialogImage.removeAttribute("height");
-
-  // Present at the source's own CSS width, never larger; narrower viewports
-  // scale it down through max-width instead of upscaling the resource.
-  const recordSizes = typeof record?.sizes === "string" ? record.sizes.trim() : "";
-  photoDialogImage.sizes = recordSizes || (hasWidth ? `${width}px` : "100vw");
-  if (hasWidth) {
-    photoDialogImage.style.width = `${width}px`;
-    photoDialogImage.style.maxWidth = "100%";
-    photoDialogImage.style.height = "auto";
-  } else {
-    photoDialogImage.style.width = "";
-    photoDialogImage.style.maxWidth = "";
-    photoDialogImage.style.height = "";
+  let slides = photoSlides;
+  let index = photoSlideIndex(stay.id);
+  if (index < 0) {
+    // Manifest missing or damaged: keep the one photo the same way the old
+    // viewer did, and give the gallery a real record for just that link.
+    const fallback = {
+      src: source,
+      srcSet: record?.srcSet || record?.srcset || thumb?.getAttribute("srcset") || "",
+      width: photoNumber(record?.width) || photoNumber(thumb?.naturalWidth),
+      height: photoNumber(record?.height) || photoNumber(thumb?.naturalHeight),
+      alt: record?.alt || thumb?.alt || stay.title,
+    };
+    slides = [{
+      id: stay.id,
+      stay,
+      record: fallback,
+      sourceUrl: stayProfile(stay)?.sourceUrl || listingUrl(stay),
+    }];
+    index = 0;
   }
 
-  const location = [stay.place, stay.country].filter(Boolean).join(", ");
-  photoDialogCaption.textContent = [stay.title, location].filter(Boolean).join(" · ");
-  photoDialogSource.href = profile?.sourceUrl || listingUrl(stay);
-  photoDialogSource.textContent = "Source & current terms";
+  const slide = slides[index];
+  if (!slide || !paintPhotoDialogSlide(slide, index, slides.length)) return;
 
   photoTrigger = link;
   try {
@@ -816,7 +1042,7 @@ function openStayPhoto(link, stay) {
     document.body.style.overflow = "hidden";
   }
   document.dispatchEvent(new CustomEvent("trip:photo-open", {
-    detail: { dialog: photoDialog, trigger: link },
+    detail: { dialog: photoDialog, trigger: link, slides, index },
   }));
 }
 
@@ -895,10 +1121,10 @@ function renderStays(animateChange = false, reason = "") {
     if (selectedCountry && selectedCountry !== "outside" && selectedCountry !== stay.country) return false;
     const extra = layout === "postcards" ? stayDetails[stay.id] : null;
     const terms = extra ? [...stayTerms(stay), stay.fee, extra.maximum, extra.planningNote, ...(extra.requirements ?? [])] : [];
-    const parts = [stay.title, stay.place, stay.country, stay.type, stay.description, extra?.overview, extra?.work, extra?.lodging, extra?.meals, ...terms];
+    const parts = [stay.title, stay.place, stay.country, stay.type, stay.description, stay.minimum, stay.fee, extra?.overview, extra?.work, extra?.lodging, extra?.meals, ...terms];
     if (layout === "desk") {
       const profile = profileOf(stay);
-      if (profile) parts.push(JSON.stringify(profile));
+      if (profile) parts.push(...profileSearchParts(profile));
     }
     const searchable = normalize(parts.join(" "));
     if (!words.every((word) => searchable.includes(word))) return false;
@@ -906,7 +1132,6 @@ function renderStays(animateChange = false, reason = "") {
     return true;
   }
 
-  if (layout === "desk") updateAdvancedCount();
   const inEurope = sortStays(europeanStays.filter(matches), deskFilters?.sort || "");
   const elsewhere = sortStays(otherStays.filter(matches), deskFilters?.sort || "");
   const count = inEurope.length + (defaultView ? 0 : elsewhere.length);
@@ -915,6 +1140,7 @@ function renderStays(animateChange = false, reason = "") {
     ? `${count} saved ${count === 1 ? "stay" : "stays"} · Saved in this browser`
     : resultText;
   shortlistCount.textContent = saved.size;
+  if (layout === "desk") updateAdvancedMeta(count);
   document.dispatchEvent(new CustomEvent("trip:before-render", {
     detail: { layout, animate: animateChange, reason },
   }));
@@ -976,13 +1202,21 @@ function toggleSave(event) {
   if (!wasSaved) saved.add(id);
 
   const stay = stays.find((item) => item.id === id);
+  const wasViewingShared = viewingShared;
+  if (wasViewingShared) {
+    viewingShared = false;
+    removeSharedBanner();
+  }
   let message = `${stay.title} ${wasSaved ? "removed from" : "added to"} your shortlist.`;
+  if (wasViewingShared) message += " This is now your list on this device.";
+  let stored = true;
   try {
     localStorage.setItem(storageKey, JSON.stringify([...saved]));
   } catch {
-    message += " This browser could not save your changes for next time.";
+    stored = false;
+    message += " This browser could not store the change; it applies only in this tab for now.";
   }
-  saveNotice.textContent = message;
+  showSaveNotice(message, !stored);
 
   if (wasSaved && shortlist.getAttribute("aria-pressed") === "true") {
     const selector = layout === "postcards" ? ".stay-card > [data-save]" : "[data-save]";
@@ -1003,6 +1237,16 @@ function toggleSave(event) {
     }));
   }
   updateShare();
+}
+
+function showSaveNotice(message, failed = false) {
+  saveNotice.textContent = message;
+  saveNotice.classList.toggle("save-notice-error", failed);
+  saveNotice.classList.toggle("visually-hidden", !failed);
+}
+
+function removeSharedBanner() {
+  document.querySelector("#shared-shortlist-banner")?.remove();
 }
 
 search.addEventListener("input", () => renderStays(false, "search"));
@@ -1036,15 +1280,15 @@ if (deskFilterControls?.essentials) {
       if (advancedBody) advancedBody.hidden = !advanced.open;
     };
     advanced.addEventListener("toggle", syncAdvancedBody);
-    advanced.open = !matchMedia("(max-width: 820px)").matches;
+    advanced.open = false;
     syncAdvancedBody();
   }
-  updateAdvancedCount();
+  if (deskFilterControls.fallback) deskFilterControls.fallback.hidden = profilesAvailable();
+  updateAdvancedMeta();
 
   deskFilterControls.essentials.addEventListener("click", () => {
-    const on = deskFilterControls.essentials.getAttribute("aria-pressed") !== "true";
-    if (on) applyEssentials();
-    else clearEssentialsValues();
+    if (essentialsActive()) clearEssentialsValues();
+    else applyEssentials();
     renderStays(true, "filters");
   });
 
@@ -1054,6 +1298,7 @@ if (deskFilterControls?.essentials) {
     deskFilterControls.daysOff,
     deskFilterControls.privateRoom,
     deskFilterControls.bikes,
+    deskFilterControls.hasCautions,
     deskFilterControls.includeUnknown,
     deskFilterControls.wifi,
     deskFilterControls.rating,
@@ -1061,14 +1306,11 @@ if (deskFilterControls?.essentials) {
   for (const control of advancedControls) {
     if (!control) continue;
     control.addEventListener("change", () => {
-      clearEssentialsPressed();
-      updateAdvancedCount();
       renderStays(true, "filters");
     });
   }
 
   deskFilterControls.sort?.addEventListener("change", () => {
-    clearEssentialsPressed();
     renderStays(true, "sort");
   });
 }
@@ -1207,10 +1449,15 @@ shareSlot.innerHTML = `
       <p id="share-local" hidden>The itinerary link will be available after publishing.</p>
       <div class="share-block" id="share-list-block" hidden>
         <label for="share-list">Your shortlist</label>
-        ${layout === "postcards" ? '<p class="share-hint">Saved in this browser. Copy the shortlist to send it to your friends.</p>' : ""}
+        ${layout === "desk"
+          ? '<p class="share-hint">Saved on this device · Copy for the group</p>'
+          : layout === "postcards"
+            ? '<p class="share-hint">Saved in this browser. Copy the shortlist to send it to your friends.</p>'
+            : ""}
         <textarea id="share-list" rows="3" readonly></textarea>
         <button type="button" class="control" id="copy-shortlist">Copy shortlist</button>
       </div>
+      ${layout === "desk" ? '<p class="share-views">Other views: <a href="./atlas/">Atlas</a>, <a href="./postcards/">Postcards</a></p>' : ""}
       <p id="copy-notice" role="status"></p>
     </div>
   </details>
@@ -1224,14 +1471,20 @@ const copyNotice = document.querySelector("#copy-notice");
 function updateShare() {
   const url = new URL(location.href);
   const local = url.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  const hadShortlistParam = url.searchParams.has("shortlist");
   url.hash = "";
   url.search = "";
+  if ((viewingShared || hadShortlistParam) && saved.size > 0) {
+    url.searchParams.set("shortlist", [...saved].join(","));
+  }
   document.querySelector("#share-link-block").hidden = local;
   document.querySelector("#share-local").hidden = !local;
   shareUrl.value = url.href;
   const lines = stays.filter((stay) => saved.has(stay.id)).map((stay) => `${stay.title} — ${listingUrl(stay)}`);
   document.querySelector("#share-list-block").hidden = lines.length === 0;
-  shareList.value = ["Europe 2027 shortlist", ...lines].join("\n");
+  const copyLines = ["Europe 2027 shortlist", "Saved on this device · Copy for the group"];
+  if (!local) copyLines.push(`Share link — ${shareUrl.value}`);
+  shareList.value = [...copyLines, ...lines].join("\n");
   copyNotice.textContent = "";
 }
 
@@ -1265,6 +1518,31 @@ share.addEventListener("keydown", (event) => {
     share.open = false;
     share.querySelector("summary").focus();
   }
+});
+
+window.addEventListener("storage", (event) => {
+  if (event.key !== storageKey) return;
+  let ids = [];
+  try {
+    ids = JSON.parse(event.newValue || "[]");
+  } catch {
+    ids = [];
+  }
+  saved = new Set(Array.isArray(ids) ? ids.filter((id) => stays.some((stay) => stay.id === id)) : []);
+  viewingShared = false;
+  removeSharedBanner();
+  const focusedSave = document.activeElement?.closest?.("[data-save]");
+  const focusId = focusedSave?.dataset.save;
+  for (const button of staysSection.querySelectorAll("[data-save]")) updateSaveButton(button);
+  shortlistCount.textContent = saved.size;
+  updateShare();
+  if (shortlist.getAttribute("aria-pressed") === "true") renderStays(true, "shortlist");
+  if (focusId) {
+    const target = staysSection.querySelector(`[data-save="${focusId}"]`);
+    if (target) target.focus({ preventScroll: true });
+    else if (shortlist.getAttribute("aria-pressed") === "true") shortlist.focus({ preventScroll: true });
+  }
+  showSaveNotice("Shortlist updated from another tab.");
 });
 
 renderStays();
