@@ -130,12 +130,27 @@ function photoSlideFor(stay) {
   };
 }
 
-// The carousel is a record of the whole checked list, not the current filter
-// view. Source order is the order of stays.js; all 29 normally have a photo.
-const photoSlides = stays.map(photoSlideFor).filter(Boolean);
-
-function photoSlideIndex(stayId) {
-  return photoSlides.findIndex((slide) => slide.id === stayId);
+function stayAlbumSlides(stay) {
+  let albums;
+  try {
+    albums = typeof stayAlbums === "undefined" ? null : stayAlbums;
+  } catch {
+    albums = null;
+  }
+  const images = albums?.[stay.id]?.images;
+  if (Array.isArray(images) && images.length) {
+    return images.filter((record) => record && typeof record.src === "string" && record.src)
+      .map((record, index) => ({
+        id: `${stay.id}-${index + 1}`,
+        stay,
+        record,
+        sourceUrl: albums[stay.id].sourceUrl || listingUrl(stay),
+      }));
+  }
+  // Keep one verified cover even when the album manifest is missing or a host
+  // supplies only one image. Never move into another stay's album.
+  const cover = photoSlideFor(stay);
+  return cover ? [cover] : [];
 }
 
 function hideStayPhoto(frame) {
@@ -170,6 +185,8 @@ function makeStayPhoto(stay) {
   link.dataset.stayPhoto = stay.id;
   link.setAttribute("aria-haspopup", "dialog");
   link.setAttribute("aria-controls", "stay-photo-dialog");
+  const photoTotal = stayAlbumSlides(stay).length || 1;
+  link.setAttribute("aria-label", `View ${photoTotal} ${photoTotal === 1 ? "photo" : "photos"} for ${stay.title} (opens gallery)`);
   link.append(photo);
   frame.append(link);
   return frame;
@@ -329,6 +346,49 @@ function reviewSummary(stay) {
   if (!Number.isFinite(rating) || !Number.isFinite(count) || count <= 0) return null;
   const source = typeof profile.reviewSource === "string" ? profile.reviewSource : "";
   return { rating, count, source, external: /aggregat|external/i.test(source) };
+}
+
+function stayReviewSnapshot(stay) {
+  let snapshots;
+  try {
+    snapshots = typeof stayReviewSnapshots === "undefined" ? null : stayReviewSnapshots;
+  } catch {
+    return null;
+  }
+  const snapshot = snapshots?.[stay.id];
+  return snapshot && typeof snapshot === "object" ? snapshot : null;
+}
+
+function reviewDateLabel(value) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "Recently checked";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  }).format(date);
+}
+
+function makeStayReviewPreview(stay) {
+  const snapshot = stayReviewSnapshot(stay);
+  const review = snapshot?.reviews?.[0];
+  if (!review || typeof review.excerpt !== "string" || !review.excerpt.trim()) return null;
+
+  const aside = element("aside", "stay-review-preview");
+  aside.setAttribute("aria-label", `Worldpackers review for ${stay.title}`);
+  const heading = element("h4", "stay-review-preview-title", "A recent volunteer review");
+  const metadata = element("p", "stay-review-preview-meta");
+  metadata.append(element("span", "stay-rating", `${review.rating}/5`));
+  if (review.country) metadata.append(document.createTextNode(` · ${review.country}`));
+  if (review.relativeDate) metadata.append(document.createTextNode(` · ${review.relativeDate}`));
+
+  const quote = element("blockquote", "stay-review-quote");
+  quote.cite = review.sourceUrl || snapshot.sourceUrl;
+  quote.append(element("p", "", `“${review.excerpt.trim()}”`));
+  const footer = element("p", "stay-review-preview-source");
+  const link = externalLink(`Read ${snapshot.reviewCount} ${snapshot.reviewCount === 1 ? "review" : "reviews"}`, snapshot.sourceUrl || `https://www.worldpackers.com/positions/${stay.id}/reviews`);
+  footer.append(link, document.createTextNode(` · Snapshot ${reviewDateLabel(snapshot.checkedAt)}`));
+  footer.title = "Worldpackers may provide the quoted English text through automatic translation.";
+  aside.append(heading, metadata, quote, footer);
+  return aside;
 }
 
 function makeReviewCell(stay) {
@@ -573,7 +633,11 @@ function makeStayTable(items) {
     const minLabel = minimumDaysLabel(stay, profile);
     const feeLabel = weeklyFeeLabel(stay, profile);
     const name = element("td", "name-cell");
-    name.append(makeStayHeading(stay), element("p", "stay-description", stay.description), makeStayInsight(stay));
+    const editorial = element("div", "stay-editorial");
+    editorial.append(element("p", "stay-description", stay.description));
+    const reviewPreview = makeStayReviewPreview(stay);
+    if (reviewPreview) editorial.append(reviewPreview);
+    name.append(makeStayHeading(stay), editorial, makeStayInsight(stay));
     const minimum = element("td", "minimum-cell", minLabel);
     minimum.append(element("span", "mobile-terms", stay.pairs ? "Pairs welcome" : "Solo only"));
     if (feeLabel) minimum.append(element("span", "mobile-terms host-fee", `${feeLabel} host fee`));
@@ -605,44 +669,85 @@ const deskFilterBar = layout === "desk" ? `
   <div class="filter-toolbar">
     <button type="button" class="control filter-preset" id="essentials-toggle" aria-pressed="false" aria-controls="stay-results">Trip essentials</button>
     <details class="advanced-filters" id="advanced-filters">
-      <summary class="control advanced-summary" aria-controls="stay-results">More filters <span id="advanced-filter-count" class="filter-count"></span><span id="advanced-result-summary" class="filter-summary" hidden></span><span id="advanced-chips" class="filter-chips" hidden></span></summary>
-      <div class="advanced-body">
-        <label class="filter-check"><input type="checkbox" id="filter-pairs" name="pairs" aria-describedby="pairs-hint"> <span>Pairs &amp; groups (2 people)</span></label>
-        <label class="filter-check"><input type="checkbox" id="filter-meals" name="meals"> <span>3 meals every day</span></label>
-        <label class="filter-check"><input type="checkbox" id="filter-days-off" name="daysOff"> <span>2+ days off</span></label>
-        <label class="filter-check"><input type="checkbox" id="filter-private-room" name="privateRoom"> <span>Private room available</span></label>
-        <label class="filter-check"><input type="checkbox" id="filter-bikes" name="bikes"> <span>Bikes available</span></label>
-        <label class="filter-check"><input type="checkbox" id="filter-has-cautions" name="hasCautions"> <span>Has cautions</span></label>
-        <label class="filter-check"><input type="checkbox" id="filter-include-unknown" name="includeUnknown"> <span>Include unconfirmed details</span></label>
-        <p class="filter-helper" id="pairs-hint">Pairs &amp; groups (2 people); larger groups must be confirmed with the host.</p>
-        <label class="filter-field">
-          <span>Wi-Fi</span>
-          <select id="filter-wifi" name="wifi">
-            <option value="">Any Wi-Fi</option>
-            <option value="basic">Confirmed basic or fast</option>
-            <option value="fast">Fast Wi-Fi only</option>
-          </select>
-        </label>
-        <label class="filter-field">
-          <span>Minimum rating</span>
-          <select id="filter-rating" name="rating">
-            <option value="">Any rating</option>
-            <option value="4">4+</option>
-            <option value="4.5">4.5+</option>
-            <option value="5">5.0</option>
-          </select>
-        </label>
-        <label class="filter-field">
-          <span>Sort</span>
-          <select id="filter-sort" name="sort">
-            <option value="">Original order</option>
-            <option value="rating">Highest rated</option>
-            <option value="reviews">Most reviews</option>
-            <option value="minimum">Shortest minimum stay</option>
-          </select>
-        </label>
+      <summary class="control advanced-summary" aria-controls="advanced-filter-body">Filters &amp; sort <span id="advanced-filter-count" class="filter-count"></span></summary>
+      <div class="advanced-body" id="advanced-filter-body">
+        <fieldset class="filter-group">
+          <legend>People &amp; schedule</legend>
+          <div class="filter-options">
+            <div class="filter-option">
+              <label class="filter-check"><input type="checkbox" id="filter-pairs" name="pairs" aria-describedby="pairs-hint"> <span>Pairs &amp; groups (2 people)</span></label>
+              <p class="filter-helper" id="pairs-hint">Pairs &amp; groups (2 people); larger groups must be confirmed with the host.</p>
+            </div>
+            <div class="filter-option">
+              <label class="filter-check"><input type="checkbox" id="filter-meals" name="meals"> <span>3 meals every day</span></label>
+            </div>
+            <div class="filter-option">
+              <label class="filter-check"><input type="checkbox" id="filter-days-off" name="daysOff"> <span>2+ days off</span></label>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="filter-group">
+          <legend>Room &amp; getting around</legend>
+          <div class="filter-options">
+            <div class="filter-option">
+              <label class="filter-check"><input type="checkbox" id="filter-private-room" name="privateRoom"> <span>Private room available</span></label>
+            </div>
+            <div class="filter-option">
+              <label class="filter-check"><input type="checkbox" id="filter-bikes" name="bikes"> <span>Bikes available</span></label>
+            </div>
+            <div class="filter-option">
+              <label class="filter-field">
+                <span>Wi-Fi</span>
+                <select id="filter-wifi" name="wifi">
+                  <option value="">Any Wi-Fi</option>
+                  <option value="basic">Confirmed basic or fast</option>
+                  <option value="fast">Fast Wi-Fi only</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </fieldset>
+        <fieldset class="filter-group">
+          <legend>Details &amp; confidence</legend>
+          <div class="filter-options">
+            <div class="filter-option">
+              <label class="filter-field">
+                <span>Minimum rating</span>
+                <select id="filter-rating" name="rating">
+                  <option value="">Any rating</option>
+                  <option value="4">4+</option>
+                  <option value="4.5">4.5+</option>
+                  <option value="5">5.0</option>
+                </select>
+              </label>
+            </div>
+            <div class="filter-option">
+              <label class="filter-check"><input type="checkbox" id="filter-has-cautions" name="hasCautions"> <span>Show stays with cautions</span></label>
+            </div>
+            <div class="filter-option">
+              <label class="filter-check"><input type="checkbox" id="filter-include-unknown" name="includeUnknown" aria-describedby="include-unknown-hint"> <span>Include unconfirmed details</span></label>
+              <p class="filter-helper" id="include-unknown-hint">Unconfirmed means the listing did not state it.</p>
+            </div>
+          </div>
+        </fieldset>
+        <div class="filter-panel-footer">
+          <label class="filter-field">
+            <span>Sort stays</span>
+            <select id="filter-sort" name="sort">
+              <option value="">Original order</option>
+              <option value="rating">Highest rated</option>
+              <option value="reviews">Most reviews</option>
+              <option value="minimum">Shortest minimum stay</option>
+            </select>
+          </label>
+          <button type="button" class="text-control filter-panel-clear" id="clear-advanced-panel" aria-label="Clear advanced filters">Clear filters</button>
+        </div>
       </div>
     </details>
+    <div class="active-filter-bar" id="active-filter-bar" hidden>
+      <div class="filter-chips active-filters" id="advanced-chips" role="group" aria-label="Active filters"></div>
+      <button type="button" class="text-control filter-clear" id="clear-advanced" aria-label="Clear advanced filters">Clear</button>
+    </div>
     <p class="filter-helper" id="filter-fallback" hidden>Detailed stay facts are unavailable on this device. Basic search and shortlist still work.</p>
   </div>
 ` : "";
@@ -687,7 +792,14 @@ if (layout === "desk") {
     const banner = element("p", "shared-shortlist-banner");
     banner.id = "shared-shortlist-banner";
     banner.setAttribute("role", "status");
-    banner.textContent = "You're viewing a shortlist shared by link. It has not replaced the stays saved on this device. Your first save will update this device's list.";
+    const message = element("span", "", `${saved.size} shared ${saved.size === 1 ? "stay" : "stays"} are marked below. Your device’s existing list is unchanged until you make your first save.`);
+    const view = element("button", "text-control", `View ${saved.size} shared ${saved.size === 1 ? "stay" : "stays"}`);
+    view.type = "button";
+    view.addEventListener("click", () => {
+      shortlistToggle.setAttribute("aria-pressed", "true");
+      renderStays(true, "shortlist");
+    });
+    banner.append(message, view);
     if (resultsBar) resultsBar.before(banner);
     else staysSection.prepend(banner);
   }
@@ -713,8 +825,10 @@ const deskFilterControls = layout === "desk" ? {
   essentials: document.querySelector("#essentials-toggle"),
   advanced: document.querySelector("#advanced-filters"),
   count: document.querySelector("#advanced-filter-count"),
-  resultSummary: document.querySelector("#advanced-result-summary"),
+  bar: document.querySelector("#active-filter-bar"),
   chips: document.querySelector("#advanced-chips"),
+  clear: document.querySelector("#clear-advanced"),
+  clearPanel: document.querySelector("#clear-advanced-panel"),
   fallback: document.querySelector("#filter-fallback"),
   pairs: document.querySelector("#filter-pairs"),
   meals: document.querySelector("#filter-meals"),
@@ -772,17 +886,76 @@ function countDeskFilters(filters) {
 
 function filterChips(filters) {
   const chips = [];
-  if (filters.pairs) chips.push("Pairs");
-  if (filters.meals) chips.push("3 meals");
-  if (filters.daysOff) chips.push("2+ off");
-  if (filters.privateRoom) chips.push("Private room");
-  if (filters.bikes) chips.push("Bikes");
-  if (filters.hasCautions) chips.push("Cautions");
-  if (filters.includeUnknown) chips.push("Include unconfirmed");
-  if (filters.wifi === "fast") chips.push("Fast Wi-Fi");
-  else if (filters.wifi === "basic") chips.push("Wi-Fi");
-  if (filters.rating != null) chips.push(`${filters.rating}+`);
+  if (filters.pairs) chips.push({ key: "pairs", label: "Pairs & groups" });
+  if (filters.meals) chips.push({ key: "meals", label: "3 meals daily" });
+  if (filters.daysOff) chips.push({ key: "daysOff", label: "2+ days off" });
+  if (filters.privateRoom) chips.push({ key: "privateRoom", label: "Private room" });
+  if (filters.bikes) chips.push({ key: "bikes", label: "Bikes" });
+  if (filters.hasCautions) chips.push({ key: "hasCautions", label: "Has cautions" });
+  if (filters.includeUnknown) chips.push({ key: "includeUnknown", label: "Include unconfirmed" });
+  if (filters.wifi === "fast") chips.push({ key: "wifi", label: "Fast Wi-Fi" });
+  else if (filters.wifi === "basic") chips.push({ key: "wifi", label: "Wi-Fi confirmed" });
+  if (filters.rating != null) chips.push({ key: "rating", label: `${filters.rating}+ rating` });
   return chips;
+}
+
+function makeFilterChip(chip) {
+  const button = element("button", "filter-chip");
+  button.type = "button";
+  button.dataset.filterRemove = chip.key;
+  button.setAttribute("aria-label", `Remove filter: ${chip.label}`);
+  button.append(element("span", "filter-chip-label", chip.label));
+  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  icon.setAttribute("viewBox", "0 0 16 16");
+  icon.setAttribute("width", "12");
+  icon.setAttribute("height", "12");
+  icon.setAttribute("class", "filter-chip-icon");
+  icon.setAttribute("aria-hidden", "true");
+  icon.setAttribute("focusable", "false");
+  const stroke = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  stroke.setAttribute("d", "M3 3l10 10M13 3L3 13");
+  stroke.setAttribute("fill", "none");
+  stroke.setAttribute("stroke", "currentColor");
+  stroke.setAttribute("stroke-width", "1.75");
+  stroke.setAttribute("stroke-linecap", "round");
+  icon.append(stroke);
+  button.append(icon);
+  return button;
+}
+
+function removeDeskFilter(key) {
+  const controls = deskFilterControls;
+  if (!controls?.pairs) return false;
+  if (key === "wifi") {
+    controls.wifi.value = "";
+    return true;
+  }
+  if (key === "rating") {
+    controls.rating.value = "";
+    return true;
+  }
+  const control = controls[key];
+  if (!control || control.type !== "checkbox") return false;
+  control.checked = false;
+  return true;
+}
+
+function clearAdvancedFilters({ restoreFocus = true } = {}) {
+  const controls = deskFilterControls;
+  if (!controls?.pairs) return;
+  for (const control of [controls.pairs, controls.meals, controls.daysOff, controls.privateRoom, controls.bikes, controls.hasCautions, controls.includeUnknown]) {
+    control.checked = false;
+  }
+  controls.wifi.value = "";
+  controls.rating.value = "";
+  controls.sort.value = "";
+  if (controls.advanced) {
+    controls.advanced.open = false;
+    const body = controls.advanced.querySelector(".advanced-body");
+    if (body) body.hidden = true;
+  }
+  renderStays(true, "filters");
+  if (restoreFocus) controls.advanced?.querySelector("summary")?.focus({ preventScroll: false });
 }
 
 function essentialsActive() {
@@ -803,24 +976,18 @@ function syncEssentialsPressed() {
   deskFilterControls?.essentials?.setAttribute("aria-pressed", String(essentialsActive()));
 }
 
-function updateAdvancedMeta(resultCount = null) {
+function updateAdvancedMeta() {
   const controls = deskFilterControls;
   if (!controls?.count) return;
   const filters = activeDeskFilters();
   const count = countDeskFilters(filters);
-  controls.count.textContent = count > 0 ? String(count) : "";
-  controls.advanced?.classList.toggle("has-active-filters", count > 0);
+  const active = count > 0;
+  controls.count.textContent = active ? String(count) : "";
+  controls.advanced?.classList.toggle("has-active-filters", active);
 
-  if (controls.resultSummary) {
-    const showSummary = count > 0 && resultCount != null;
-    controls.resultSummary.hidden = !showSummary;
-    controls.resultSummary.textContent = showSummary
-      ? `${resultCount} ${resultCount === 1 ? "result" : "results"} · ${count} ${count === 1 ? "filter" : "filters"}`
-      : "";
-  }
+  if (controls.bar) controls.bar.hidden = !active;
   if (controls.chips) {
-    controls.chips.hidden = count === 0;
-    controls.chips.replaceChildren(...(count ? filterChips(filters) : []).map((text) => element("span", "filter-chip", text)));
+    controls.chips.replaceChildren(...filterChips(filters).map(makeFilterChip));
   }
   syncEssentialsPressed();
 }
@@ -961,7 +1128,7 @@ function paintPhotoDialogSlide(slide, index, total) {
   // record's real 243/320/640 file without first downloading the wrong one.
   const sizes = typeof record?.sizes === "string" && record.sizes.trim()
     ? record.sizes.trim()
-    : `${width}px`;
+    : "(max-width: 640px) 75vw, 50rem";
   const srcSet = record?.srcSet || record?.srcset;
   photoDialogImage.sizes = sizes;
   if (typeof srcSet === "string" && srcSet.trim()) photoDialogImage.srcset = srcSet.trim();
@@ -995,6 +1162,7 @@ function paintPhotoDialogSlide(slide, index, total) {
   }
   if (photoDialogStage) photoDialogStage.setAttribute("aria-label", `Photo ${index + 1} of ${total}: ${alt}`);
   photoDialog.dataset.photoIndex = String(index);
+  photoDialog.dataset.stayId = stay.id;
   return true;
 }
 
@@ -1005,11 +1173,11 @@ function openStayPhoto(link, stay) {
   const source = record?.src || thumb?.currentSrc || thumb?.src || "";
   if (!source) return;
 
-  let slides = photoSlides;
-  let index = photoSlideIndex(stay.id);
-  if (index < 0) {
-    // Manifest missing or damaged: keep the one photo the same way the old
-    // viewer did, and give the gallery a real record for just that link.
+  let slides = stayAlbumSlides(stay);
+  let index = 0;
+  if (!slides.length) {
+    // Manifest missing or damaged: keep only this stay's cover. Never walk
+    // into the next listing merely to make the carousel look populated.
     const fallback = {
       src: source,
       srcSet: record?.srcSet || record?.srcset || thumb?.getAttribute("srcset") || "",
@@ -1023,7 +1191,6 @@ function openStayPhoto(link, stay) {
       record: fallback,
       sourceUrl: stayProfile(stay)?.sourceUrl || listingUrl(stay),
     }];
-    index = 0;
   }
 
   const slide = slides[index];
@@ -1114,7 +1281,7 @@ function renderStays(animateChange = false, reason = "") {
     return profiles.get(stay.id);
   };
 
-  function matches(stay) {
+  function matches(stay, applyDeskFilters = true) {
     if (shortlistView) return saved.has(stay.id);
     if (onlySaved && !saved.has(stay.id)) return false;
     if (selectedCountry === "outside" && !stay.outside) return false;
@@ -1128,19 +1295,22 @@ function renderStays(animateChange = false, reason = "") {
     }
     const searchable = normalize(parts.join(" "));
     if (!words.every((word) => searchable.includes(word))) return false;
-    if (layout === "desk" && deskFilters && !matchesDeskFilters(stay, deskFilters, profileOf(stay))) return false;
+    if (applyDeskFilters && layout === "desk" && deskFilters && !matchesDeskFilters(stay, deskFilters, profileOf(stay))) return false;
     return true;
   }
 
-  const inEurope = sortStays(europeanStays.filter(matches), deskFilters?.sort || "");
-  const elsewhere = sortStays(otherStays.filter(matches), deskFilters?.sort || "");
+  const inEurope = sortStays(europeanStays.filter((stay) => matches(stay)), deskFilters?.sort || "");
+  const elsewhere = sortStays(otherStays.filter((stay) => matches(stay)), deskFilters?.sort || "");
   const count = inEurope.length + (defaultView ? 0 : elsewhere.length);
+  const filtersCausedEmpty = count === 0
+    && filtersActive
+    && [...europeanStays, ...otherStays].some((stay) => matches(stay, false));
   const resultText = defaultView ? `${inEurope.length} stays in Europe` : `${count} ${count === 1 ? "result" : "results"}`;
   resultsCount.textContent = shortlistView
     ? `${count} saved ${count === 1 ? "stay" : "stays"} · Saved in this browser`
     : resultText;
   shortlistCount.textContent = saved.size;
-  if (layout === "desk") updateAdvancedMeta(count);
+  if (layout === "desk") updateAdvancedMeta();
   document.dispatchEvent(new CustomEvent("trip:before-render", {
     detail: { layout, animate: animateChange, reason },
   }));
@@ -1170,7 +1340,9 @@ function renderStays(animateChange = false, reason = "") {
   empty.hidden = count > 0;
   empty.textContent = onlySaved && saved.size === 0
     ? "Save a stay to start your shortlist."
-    : "No matches. Try a different country or search.";
+    : filtersCausedEmpty
+      ? "No stays match these filters. Remove one or clear your filters to keep browsing."
+      : "No matches. Try a different country or search.";
   if (layout === "postcards") {
     search.disabled = shortlistView;
     country.disabled = shortlistView;
@@ -1279,7 +1451,12 @@ if (deskFilterControls?.essentials) {
     const syncAdvancedBody = () => {
       if (advancedBody) advancedBody.hidden = !advanced.open;
     };
-    advanced.addEventListener("toggle", syncAdvancedBody);
+    advanced.addEventListener("toggle", () => {
+      syncAdvancedBody();
+      document.dispatchEvent(new CustomEvent("trip:filter-toggle", {
+        detail: { element: advanced, body: advancedBody, open: advanced.open },
+      }));
+    });
     advanced.open = false;
     syncAdvancedBody();
   }
@@ -1313,6 +1490,23 @@ if (deskFilterControls?.essentials) {
   deskFilterControls.sort?.addEventListener("change", () => {
     renderStays(true, "sort");
   });
+
+  deskFilterControls.chips?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-filter-remove]");
+    if (!button) return;
+    const before = [...deskFilterControls.chips.querySelectorAll("[data-filter-remove]")];
+    const index = before.indexOf(button);
+    if (!removeDeskFilter(button.dataset.filterRemove)) return;
+    renderStays(true, "filters");
+    const after = [...deskFilterControls.chips.querySelectorAll("[data-filter-remove]")];
+    const next = after[index] || after[index - 1];
+    if (next) next.focus({ preventScroll: true });
+    else if (deskFilterControls.bar && !deskFilterControls.bar.hidden) deskFilterControls.clear?.focus({ preventScroll: true });
+    else deskFilterControls.advanced?.querySelector("summary")?.focus({ preventScroll: false });
+  });
+
+  deskFilterControls.clear?.addEventListener("click", () => clearAdvancedFilters());
+  deskFilterControls.clearPanel?.addEventListener("click", () => clearAdvancedFilters());
 }
 
 const map = document.querySelector("[data-map]");
@@ -1437,7 +1631,32 @@ if (decisionArea && !decisionArea.childElementCount) {
 }
 
 const shareSlot = document.querySelector("[data-share]");
-shareSlot.innerHTML = `
+shareSlot.innerHTML = layout === "desk" ? `
+  <details class="share-panel" id="share-panel">
+    <summary class="control">Share</summary>
+    <div class="share-content">
+      <p class="share-intro" id="share-description">Send your saved stays to the group. They can browse the list before making it their own.</p>
+      <div class="share-block" id="share-link-block" hidden>
+        <p class="share-selection-count" id="share-selection-count"></p>
+        <label for="share-url">Shortlist link</label>
+        <input id="share-url" type="url" readonly placeholder="Save a stay to create your link" aria-describedby="share-description share-selection-count">
+        <button type="button" class="share-primary" id="copy-link">Copy shortlist link</button>
+        <button type="button" class="text-control" id="share-with-device" hidden>Share using your device</button>
+      </div>
+      <p id="share-local" hidden>Publish this page to create a working group link. You can still copy your shortlist as text.</p>
+      <details class="share-text-export">
+        <summary>Or copy your shortlist as text</summary>
+        <div class="share-block" id="share-list-block" hidden>
+          <label for="share-list">Saved stays and Worldpackers links</label>
+          <textarea id="share-list" rows="4" readonly></textarea>
+          <button type="button" class="control" id="copy-shortlist">Copy as text</button>
+        </div>
+      </details>
+      <p class="share-views">Other views: <a href="./atlas/">Atlas</a>, <a href="./postcards/">Postcards</a></p>
+      <p id="copy-notice" role="status"></p>
+    </div>
+  </details>
+` : `
   <details class="share-panel" id="share-panel">
     <summary class="control">Share</summary>
     <div class="share-content">
@@ -1449,15 +1668,10 @@ shareSlot.innerHTML = `
       <p id="share-local" hidden>The itinerary link will be available after publishing.</p>
       <div class="share-block" id="share-list-block" hidden>
         <label for="share-list">Your shortlist</label>
-        ${layout === "desk"
-          ? '<p class="share-hint">Saved on this device · Copy for the group</p>'
-          : layout === "postcards"
-            ? '<p class="share-hint">Saved in this browser. Copy the shortlist to send it to your friends.</p>'
-            : ""}
+        ${layout === "postcards" ? '<p class="share-hint">Saved in this browser. Copy the shortlist to send it to your friends.</p>' : ""}
         <textarea id="share-list" rows="3" readonly></textarea>
         <button type="button" class="control" id="copy-shortlist">Copy shortlist</button>
       </div>
-      ${layout === "desk" ? '<p class="share-views">Other views: <a href="./atlas/">Atlas</a>, <a href="./postcards/">Postcards</a></p>' : ""}
       <p id="copy-notice" role="status"></p>
     </div>
   </details>
@@ -1471,19 +1685,36 @@ const copyNotice = document.querySelector("#copy-notice");
 function updateShare() {
   const url = new URL(location.href);
   const local = url.protocol === "file:" || ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
-  const hadShortlistParam = url.searchParams.has("shortlist");
   url.hash = "";
   url.search = "";
-  if ((viewingShared || hadShortlistParam) && saved.size > 0) {
-    url.searchParams.set("shortlist", [...saved].join(","));
-  }
+  if (saved.size > 0) url.searchParams.set("shortlist", [...saved].join(","));
   document.querySelector("#share-link-block").hidden = local;
   document.querySelector("#share-local").hidden = !local;
-  shareUrl.value = url.href;
   const lines = stays.filter((stay) => saved.has(stay.id)).map((stay) => `${stay.title} — ${listingUrl(stay)}`);
   document.querySelector("#share-list-block").hidden = lines.length === 0;
+
+  const copyLink = document.querySelector("#copy-link");
+  const selectionCount = document.querySelector("#share-selection-count");
+  const deviceShare = document.querySelector("#share-with-device");
+  const textExport = document.querySelector(".share-text-export");
+  if (layout === "desk") {
+    shareUrl.value = saved.size ? url.href : "";
+    copyLink.disabled = saved.size === 0;
+    if (selectionCount) {
+      selectionCount.textContent = saved.size
+        ? `${saved.size} saved ${saved.size === 1 ? "stay" : "stays"} in this link`
+        : "Save a stay to create a shortlist link.";
+    }
+    if (deviceShare) {
+      deviceShare.hidden = local || saved.size === 0 || typeof navigator.share !== "function";
+    }
+    if (textExport) textExport.hidden = lines.length === 0;
+  } else {
+    shareUrl.value = url.href;
+  }
+
   const copyLines = ["Europe 2027 shortlist", "Saved on this device · Copy for the group"];
-  if (!local) copyLines.push(`Share link — ${shareUrl.value}`);
+  if (!local && saved.size) copyLines.push(`Share link — ${url.href}`);
   shareList.value = [...copyLines, ...lines].join("\n");
   copyNotice.textContent = "";
 }
@@ -1492,6 +1723,9 @@ async function copy(field, message, notice = copyNotice) {
   try {
     await navigator.clipboard.writeText(field.value);
     notice.textContent = message;
+    if (layout === "desk") {
+      document.dispatchEvent(new CustomEvent("trip:share-feedback", { detail: { target: notice } }));
+    }
     if (layout === "postcards") {
       const check = element("span", "copy-check");
       check.setAttribute("aria-hidden", "true");
@@ -1508,7 +1742,26 @@ async function copy(field, message, notice = copyNotice) {
 
 document.querySelector("#copy-link").addEventListener("click", () => copy(shareUrl, "Link copied."));
 document.querySelector("#copy-shortlist").addEventListener("click", () => copy(shareList, "Shortlist copied."));
-copyShortlistHere.addEventListener("click", () => copy(shareList, "Shortlist copied.", shortlistCopyNotice));
+copyShortlistHere.addEventListener("click", () => copy(
+  layout === "desk" ? shareUrl : shareList,
+  layout === "desk" ? "Shortlist link copied." : "Shortlist copied.",
+  shortlistCopyNotice,
+));
+document.querySelector("#share-with-device")?.addEventListener("click", async () => {
+  if (!saved.size || typeof navigator.share !== "function") return;
+  try {
+    await navigator.share({
+      title: "Europe 2027 Worldpackers shortlist",
+      text: `${saved.size} saved Worldpackers ${saved.size === 1 ? "stay" : "stays"}`,
+      url: shareUrl.value,
+    });
+    copyNotice.textContent = "Shortlist shared.";
+    document.dispatchEvent(new CustomEvent("trip:share-feedback", { detail: { target: copyNotice } }));
+  } catch (error) {
+    if (error?.name === "AbortError") return;
+    copy(shareUrl, "Shortlist link copied.");
+  }
+});
 document.addEventListener("click", (event) => {
   if (share.open && !share.contains(event.target)) share.open = false;
 });

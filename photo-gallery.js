@@ -87,7 +87,7 @@ function readOpacity(element) {
 function recordSizes(record, width) {
   return typeof record?.sizes === "string" && record.sizes.trim()
     ? record.sizes.trim()
-    : `${width}px`;
+    : "(max-width: 640px) 75vw, 50rem";
 }
 
 function firstSrcSetUrl(record) {
@@ -273,14 +273,14 @@ function updateNavState(index) {
     prevButton.setAttribute("aria-disabled", String(atStart));
     prevButton.setAttribute("aria-label", atStart
       ? "Previous photo"
-      : `Previous photo: ${slides[index - 1]?.stay?.title || "listing"}`);
+      : `Previous photo, ${index} of ${slides.length}, for ${slides[index]?.stay?.title || "this stay"}`);
   }
   if (nextButton) {
     const atEnd = index >= slides.length - 1;
     nextButton.setAttribute("aria-disabled", String(atEnd));
     nextButton.setAttribute("aria-label", atEnd
       ? "Next photo"
-      : `Next photo: ${slides[index + 1]?.stay?.title || "listing"}`);
+      : `Next photo, ${index + 2} of ${slides.length}, for ${slides[index]?.stay?.title || "this stay"}`);
   }
 }
 
@@ -481,6 +481,7 @@ function paintSlide(slide, index, probe, options) {
   if (stage) stage.setAttribute("aria-label", `Photo ${index + 1} of ${slides.length}: ${alt}`);
   if (status) status.textContent = `Photo ${index + 1} of ${slides.length}`;
   dialog.dataset.photoIndex = String(index);
+  dialog.dataset.stayId = stay.id;
 
   currentIndex = index;
   applySelection(index, { instantMarker: options.initial === true });
@@ -635,6 +636,18 @@ function onPhotoOpen(event) {
   const supplied = normalizeSlides(detail.slides);
   slides = supplied.length ? supplied : fallbackSlides(detail);
   if (!slides.length) return;
+
+  // A cover click always opens that stay from its first photo. Invalidate any
+  // pending decode or animation from another album, even when its index matched.
+  generation++;
+  requestToken++;
+  pendingIndex = null;
+  currentIndex = -1;
+  pointerStart = null;
+  takeSlideMoment();
+  clearSlideStyles();
+  stopPrintAnimation();
+  stopMarkerAnimation();
 
   let index = Number(detail.index);
   if (!Number.isInteger(index) || index < 0 || index >= slides.length) {

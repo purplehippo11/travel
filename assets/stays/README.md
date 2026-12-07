@@ -3,8 +3,9 @@
 Optimized local thumbnails for the stays desk. Each listing has two WebP files
 (`{id}-640.webp` and `{id}-320.webp`) plus a JSON sidecar with provenance.
 
-- Created: 2026-12-06
-- Encoding: WebP, quality 82, original aspect ratio preserved (no crop)
+- Created: original 29 covers 2026-12-06; eight additions 2026-12-07
+- Full per-stay albums are separately documented in [ALBUMS.md](ALBUMS.md).
+- Encoding: original covers WebP quality 82; added covers quality 84, aspect ratio preserved (no crop)
 - Orientation: source EXIF orientation is applied before resizing. 93343, 40634 and 63350
   were stored sideways and needed a 90-degree clockwise rotation to appear upright.
 - Large width: 640 px, or the native width when the source is narrower (63350, 78535, 58290, 105987)
@@ -44,3 +45,21 @@ Optimized local thumbnails for the stays desk. Each listing has two WebP files
 | 109690 | [109690](https://www.worldpackers.com/positions/109690) | [image](https://d34ad2g4hirisc.cloudfront.net/volunteer_positions/photos/000/109/690/original/724216815553_177935118502216.jpg) | A bamboo and timber pergola on a hillside, with a white cabinet and stacked wooden planks beneath it and green hills in the distance. | Worldpackers / host listing, no reuse license stated.  |
 | 71397 | [71397](https://www.worldpackers.com/positions/71397) | [image](https://d34ad2g4hirisc.cloudfront.net/volunteer_positions/photos/000/071/397/original/worldpackers_gardening.png) | Illustrated gardening scene with a stone cottage with blue shutters, vegetable beds, a watering can and a hammock beside a lake at sunset; a generic graphic from the host listing, not a photograph of the property. | Worldpackers / host listing, no reuse license stated.  |
 | 108862 | [108862](https://www.worldpackers.com/positions/108862) | [image](https://d34ad2g4hirisc.cloudfront.net/volunteer_positions/photos/000/108/862/original/20250422_091259.jpg) | A blue folding chair and a wooden table with brown and cream fleece laid on it, in a grassy garden in front of a long house with a red tiled roof. | Worldpackers / host listing, no reuse license stated.  |
+
+## Covers for the eight European additions
+
+`node scripts/build-new-covers.mjs` uses the first verified album photo for each of
+these ids. It writes a 640/320 cover pair plus its JSON sidecar in this directory.
+The original 29 covers are not overwritten. The source CDN URL, dimensions, alt
+text, checked time, and licence note are retained in every sidecar.
+
+| Added id | Listing | Provenance |
+| --- | --- | --- |
+| 59787 | [Megalopoli, Greece](https://www.worldpackers.com/positions/59787/details) | [source and dimensions](59787-640.webp.json) |
+| 96876 | [Valongo, Portugal](https://www.worldpackers.com/positions/96876/details) | [source and dimensions](96876-640.webp.json) |
+| 76874 | [Palmela, Portugal](https://www.worldpackers.com/positions/76874/details) | [source and dimensions](76874-640.webp.json) |
+| 71093 | [Brittany, France](https://www.worldpackers.com/positions/71093/details) | [source and dimensions](71093-640.webp.json) |
+| 30209 | [Vojnić, Croatia](https://www.worldpackers.com/positions/30209/details) | [source and dimensions](30209-640.webp.json) |
+| 97078 | [Catalonia, Spain](https://www.worldpackers.com/positions/97078/details) | [source and dimensions](97078-640.webp.json) |
+| 103325 | [Moray, Scotland](https://www.worldpackers.com/positions/103325/details) | [source and dimensions](103325-640.webp.json) |
+| 103129 | [Hechthausen, Germany](https://www.worldpackers.com/positions/103129/details) | [source and dimensions](103129-640.webp.json) |

@@ -1,5 +1,7 @@
 // All three layouts use this list.
+// Original 29 checked December 6, 2026; eight additions checked December 7, 2026.
 // Listing details are a snapshot. The host page is the source for current terms.
+// Local covers and source-attributed photo albums are provided for the additions too.
 const stays = [
   {
     id: "70538", title: "An eco village in Tuscany", place: "Province of Arezzo", country: "Italy",
@@ -135,6 +137,46 @@ const stays = [
     id: "108862", title: "A permaculture garden in Topusko", place: "Općina Topusko", country: "Croatia",
     type: "Permaculture", minimum: "1 week", pairs: true,
     description: "Help with gardening, natural building, animals, and cooking over fire at a rural permaculture project.",
+  },
+  {
+    id: "59787", title: "Eco villa projects in Megalopoli", place: "Megalopoli", country: "Greece",
+    type: "Sustainable community", minimum: "3 weeks", pairs: true, fee: "€2/day",
+    description: "Help restore a historic villa and garden with a community NGO: cooking, building, gardening, and upkeep.",
+  },
+  {
+    id: "96876", title: "A castle restoration in Portugal", place: "Valongo, Pedrógão Grande", country: "Portugal",
+    type: "Farmstay", minimum: "3 weeks", pairs: true,
+    description: "Join a castle restoration in central Portugal with building, gardening, aquaponics, and animal care.",
+  },
+  {
+    id: "76874", title: "Syntropic agriculture in Palmela", place: "Palmela", country: "Portugal",
+    type: "Farm", minimum: "4 weeks", pairs: true,
+    description: "Help transform a monoculture farm into biodiversity using syntropic agroecology near Setúbal.",
+  },
+  {
+    id: "71093", title: "A family permaculture project in Brittany", place: "Ploubezre, Brittany", country: "France",
+    type: "Permaculture project", minimum: "3 weeks", pairs: true,
+    description: "Help with a permaculture garden, orchard, and medicinal-plant beds at a family place in Brittany.",
+  },
+  {
+    id: "30209", title: "Sustainable living in rural Croatia", place: "Vojnić", country: "Croatia",
+    type: "Permaculture project", minimum: "4 weeks", pairs: true, fee: "€100 one-time course",
+    description: "Learn permaculture and self-sufficiency while caring for animals, gardens, and a food forest.",
+  },
+  {
+    id: "97078", title: "A 16th-century Catalan farmhouse", place: "Guixers, Catalonia", country: "Spain",
+    type: "Farmstay", minimum: "2 weeks", pairs: true,
+    description: "Help restore a 16th-century Catalan farmhouse and care for animals, orchards, and gardens.",
+  },
+  {
+    id: "103325", title: "A more sustainable bungalow in Moray", place: "Moray, Scotland", country: "United Kingdom",
+    type: "Homestay", minimum: "1 week", pairs: true,
+    description: "Help with sustainable projects, log splitting, repairs, and the garden at a family home in Moray.",
+  },
+  {
+    id: "103129", title: "A forest-edge farm in Hechthausen", place: "Hechthausen, Lower Saxony", country: "Germany",
+    type: "Homestay", minimum: "2 weeks", pairs: true,
+    description: "Help with animals, fencing, painting, and garden projects on a small farm at the forest edge.",
   },
   {
     id: "40634", title: "An organic farm in Alaska", place: "Palmer, Alaska", country: "United States", outside: true,

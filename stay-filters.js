@@ -1,10 +1,11 @@
 // Filter profiles for the Worldpackers-only main desk.
-// Listing snapshot checked on December 6, 2026. URLs are the public listings.
+// Original 29 checked December 6, 2026; eight additions checked December 7, 2026.
+// URLs are the public listings. Eight additions have local covers and albums too.
 // null means unconfirmed. It never means false.
 // This is a classic script and is loaded on the desk only.
 
 const stayFilterProfilesMeta = {
-  asOf: "2026-12-06",
+  asOf: "2026-12-07",
   scope: "Worldpackers listings shown on the main desk",
   note: "null means unconfirmed, not false. mealsEveryDay false means the 3-meal promise has a known exception.",
 };
@@ -343,6 +344,216 @@ const stayFilterProfiles = {
       bikes: "“I have an old bicycle that you can borrow, but one wheel has to be repaired”.",
     },
     sourceUrl: "https://www.worldpackers.com/positions/90521/details",
+  },
+
+  "59787": {
+    mealsPerDay: 3, mealsEveryDay: true, daysOffPerWeek: 2,
+    wifi: true, wifiQuality: "fast", bikes: true,
+    lodging: "Private room or shared dorm",
+    privateRoom: true, hoursPerWeek: 25, hoursPerDay: null,
+    minDays: 21, maxDays: null, rating: 4.5, reviewCount: 50,
+    reviewSource: "Worldpackers",
+    hostFee: { amount: 2, per: "day", raw: "€2/day" },
+    flags: ["Basic Wi-Fi", "Bikes", "€2/day fee", "Fluent English", "Age 24+", "4.5 rating"],
+    notes: [
+      "A community project in a century-old villa; volunteers share cooking, building, gardening, and maintenance tasks.",
+      "Reviews describe the food as plentiful and the work hours as reasonable.",
+    ],
+    cautions: [
+      "The listing asks for fluent English and volunteers over 24.",
+      "The €2/day contribution is described as helping cover food and electricity.",
+      "One 4-star review notes regular meat consumption, no recycling beyond compost, and that the founder directs what and when work happens.",
+    ],
+    evidence: {
+      meals: "Breakfast, lunch and dinner are each listed as “every day of your stay”.",
+      daysOff: "“2 days off per week”; a recent review says “the work hours were reasonable”.",
+      wifi: "“Fast Internet Access: High-speed internet for you to work remotely”.",
+      bikes: "“Bikes at your disposal”.",
+    },
+    sourceUrl: "https://www.worldpackers.com/positions/59787/details",
+  },
+
+  "96876": {
+    mealsPerDay: 3, mealsEveryDay: true, daysOffPerWeek: 2,
+    wifi: true, wifiQuality: "fast", bikes: null,
+    lodging: "Private room in a dedicated volunteer area with shared bathroom and kitchen",
+    privateRoom: true, hoursPerWeek: 30, hoursPerDay: 6,
+    minDays: 21, maxDays: 84, rating: 5, reviewCount: 37,
+    reviewSource: "Worldpackers",
+    flags: ["Fast Wi-Fi", "Workspace", "30 hours/week", "No bikes", "Ages 18–56"],
+    notes: [
+      "Volunteers stay in a dedicated area with private bedrooms, a shared bathroom, kitchen, and living space with a wood stove.",
+      "Work is typically 6 hours a day, 5 days a week, with two consecutive days off.",
+    ],
+    cautions: [
+      "30-hour week; no bikes are listed.",
+      "The host family lives on site and asks for quiet hours, no drugs, and moderate alcohol.",
+      "The listed age range is 18–56.",
+    ],
+    evidence: {
+      meals: "Breakfast, lunch and dinner are each listed as “every day of your stay”.",
+      daysOff: "“2 days off per week”; “2 consecutive days off each week” in the host schedule.",
+      wifi: "“Fast Internet Access: High-speed internet for you to work remotely”; “Dedicated Workspace”.",
+      bikes: "No bikes amenity on the listing.",
+    },
+    sourceUrl: "https://www.worldpackers.com/positions/96876/details",
+  },
+
+  "76874": {
+    mealsPerDay: 3, mealsEveryDay: true, daysOffPerWeek: 3,
+    wifi: true, wifiQuality: "basic", bikes: true,
+    lodging: "Private room",
+    privateRoom: true, hoursPerWeek: 30, hoursPerDay: null,
+    minDays: 28, maxDays: null, rating: 5, reviewCount: 37,
+    reviewSource: "Worldpackers",
+    flags: ["Basic Wi-Fi", "Bikes", "3 days off", "30 hours/week", "Arrivals Monday"],
+    notes: [
+      "Weekly hours can be concentrated into fewer days, allowing longer trips.",
+      "The host does a weekly food shop and volunteers take turns cooking lunch.",
+    ],
+    cautions: [
+      "Minimum stay is four weeks.",
+      "Reviews note the host does not live on the farm, facilities are simple, and the nearest bus stop is about a 20-minute walk.",
+      "Arrivals are on Mondays; travel insurance is required.",
+    ],
+    evidence: {
+      meals: "Breakfast, lunch and dinner are each listed as “every day of your stay”.",
+      daysOff: "“3 days off per week”; “There can also be more days off, concentrating work hours into fewer days”.",
+      wifi: "“Basic Internet Access: Basic speed internet for you to work remotely”.",
+      bikes: "“Bikes at your disposal”.",
+    },
+    sourceUrl: "https://www.worldpackers.com/positions/76874/details",
+  },
+
+  "71093": {
+    mealsPerDay: 3, mealsEveryDay: true, daysOffPerWeek: 2,
+    wifi: true, wifiQuality: "fast", bikes: true,
+    lodging: "Shared dorm",
+    privateRoom: false, hoursPerWeek: 25, hoursPerDay: 5,
+    minDays: 21, maxDays: null, rating: 5, reviewCount: 31,
+    reviewSource: "Worldpackers",
+    flags: ["Fast Wi-Fi", "Bikes", "Shared dorm", "5 hours/day", "Age 23+"],
+    notes: [
+      "The host speaks French, English, and Spanish and offers French practice.",
+      "The nearest town is about 20 minutes away by bike.",
+    ],
+    cautions: [
+      "Shared dorm only.",
+      "Minimum age is 23; beginner English or Spanish is accepted.",
+      "One review describes the work as heavy at times.",
+    ],
+    evidence: {
+      meals: "Breakfast, lunch and dinner are each listed as “every day of your stay”.",
+      daysOff: "“2 days off per week”; host schedule: “se empieza el trabajo a las 8.30” with weekends described as free in reviews.",
+      wifi: "“Fast Internet Access: High-speed internet for you to work remotely”.",
+      bikes: "“Bikes at your disposal”.",
+    },
+    sourceUrl: "https://www.worldpackers.com/positions/71093/details",
+  },
+
+  "30209": {
+    mealsPerDay: 3, mealsEveryDay: true, daysOffPerWeek: 2,
+    wifi: true, wifiQuality: "basic", bikes: null,
+    lodging: "Private room, shared dorm, team dorm, or tent",
+    privateRoom: true, hoursPerWeek: 25, hoursPerDay: null,
+    minDays: 28, maxDays: null, rating: 5, reviewCount: 25,
+    reviewSource: "Worldpackers",
+    hostFee: { amount: 100, per: "one-time", raw: "€100 one-time" },
+    flags: ["Basic Wi-Fi", "No bikes", "€100 course fee", "4-week minimum", "Remote"],
+    notes: [
+      "The stay starts with a week-long permaculture course; the €100 fee covers that course.",
+      "The host says courses start monthly, and volunteers who already have a PDC can arrive more flexibly.",
+    ],
+    cautions: [
+      "€100 one-time course fee.",
+      "Remote site with no bus to town; a review notes dependence on the family for transport.",
+      "The host says veganism is not appreciated in their climate.",
+    ],
+    evidence: {
+      meals: "Breakfast, lunch and dinner are each listed as “every day of your stay”; host: “We provide you with 3 meals per day”.",
+      daysOff: "“2 days off per week”.",
+      wifi: "“Basic Internet Access: Basic speed internet for you to work remotely”.",
+      bikes: "No bikes amenity on the listing.",
+    },
+    sourceUrl: "https://www.worldpackers.com/positions/30209/details",
+  },
+
+  "97078": {
+    mealsPerDay: 3, mealsEveryDay: true, daysOffPerWeek: 2,
+    wifi: true, wifiQuality: "basic", bikes: null,
+    lodging: "Private room",
+    privateRoom: true, hoursPerWeek: 25, hoursPerDay: null,
+    minDays: 14, maxDays: 28, rating: 5, reviewCount: 15,
+    reviewSource: "Worldpackers",
+    flags: ["Basic Wi-Fi", "No bikes", "Couples only", "Remote mountain"],
+    notes: [
+      "The host only accepts couples or partners, not solo volunteers.",
+      "Work is flexible and varied: animals, orchard, cleaning, milking, cheese, and restoration.",
+    ],
+    cautions: [
+      "Only couples and partners are accepted.",
+      "Remote mountain location; a review recommends bringing things to do in the afternoons.",
+      "No bikes listed; basic Wi-Fi only.",
+    ],
+    evidence: {
+      meals: "Breakfast, lunch and dinner are each listed as “every day of your stay”.",
+      daysOff: "“2 days off per week”; reviews say “working hours are flexible”.",
+      wifi: "“Basic Internet Access: Basic speed internet for you to work remotely”.",
+      bikes: "No bikes amenity on the listing.",
+    },
+    sourceUrl: "https://www.worldpackers.com/positions/97078/details",
+  },
+
+  "103325": {
+    mealsPerDay: 3, mealsEveryDay: true, daysOffPerWeek: 2,
+    wifi: true, wifiQuality: "basic", bikes: true,
+    lodging: "Private 2-bed caravan with kitchen, toilet, and water",
+    privateRoom: true, hoursPerWeek: 25, hoursPerDay: null,
+    minDays: 7, maxDays: 42, rating: 5, reviewCount: 8,
+    reviewSource: "Worldpackers",
+    flags: ["Basic Wi-Fi", "Bikes", "Private caravan", "Travel insurance", "Family with children"],
+    notes: [
+      "Volunteers sleep in their own two-bed caravan with a kitchen, toilet, and water supply.",
+      "Breakfast is self-made in the caravan; lunch and dinner are shared with the family.",
+    ],
+    cautions: [
+      "Travel insurance is required.",
+      "No smoking.",
+      "The family has young children; the stay is 1–6 weeks.",
+    ],
+    evidence: {
+      meals: "Breakfast, lunch and dinner are each listed as “every day of your stay”; host: breakfast in the caravan, lunch on the work break, evening meal with the family.",
+      daysOff: "“2 days off per week”; host: “fit more working hours into one day and have more days off”.",
+      wifi: "“Basic Internet Access: Basic speed internet for you to work remotely”.",
+      bikes: "“Bikes at your disposal”.",
+    },
+    sourceUrl: "https://www.worldpackers.com/positions/103325/details",
+  },
+
+  "103129": {
+    mealsPerDay: 3, mealsEveryDay: true, daysOffPerWeek: 2,
+    wifi: true, wifiQuality: "fast", bikes: true,
+    lodging: "Private room",
+    privateRoom: true, hoursPerWeek: 25, hoursPerDay: 5,
+    minDays: 14, maxDays: null, rating: 5, reviewCount: 7,
+    reviewSource: "Worldpackers",
+    flags: ["Fast Wi-Fi", "Workspace", "Bikes", "Pets in house", "Flexible hours"],
+    notes: [
+      "The host is flexible about start times and says volunteers need not work five hours every day.",
+      "The household is vegetarian and non-smoking indoors.",
+    ],
+    cautions: [
+      "Dogs and cats live in the house; the host asks that volunteers with pet-hair allergies not apply.",
+      "Intermediate English or German.",
+      "Smoking only outside.",
+    ],
+    evidence: {
+      meals: "Breakfast, lunch and dinner are each listed as “every day of your stay”.",
+      daysOff: "“2 days off per week”; host: “You don't have to work 5 hours every day” and days can be rearranged.",
+      wifi: "“Fast Internet Access: High-speed internet for you to work remotely”; “Dedicated Workspace”.",
+      bikes: "“Bikes at your disposal”.",
+    },
+    sourceUrl: "https://www.worldpackers.com/positions/103129/details",
   },
 
   "40634": {

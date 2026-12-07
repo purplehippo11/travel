@@ -1,0 +1,25 @@
+{
+  "id": "40634",
+  "sourceUrl": "https://www.worldpackers.com/positions/40634",
+  "checkedAt": "2026-12-06T00:00:00.000Z",
+  "license": "Worldpackers / host listing; no reuse license stated.",
+  "pagePhotoCount": null,
+  "note": "LIMITATION: the public listing page is gated by Worldpackers' U.S. visa acknowledgement modal, so its photo mosaic could not be read without accepting that gate. The public details page exposes only this one cover image. This album therefore contains one verified genuine listing photo (the cover, EXIF-oriented and resized), not the full gallery; no URLs were guessed.",
+  "images": [
+    {
+      "index": 1,
+      "source": "https://d34ad2g4hirisc.cloudfront.net/volunteer_positions/photos/000/040/634/original/7088fa4f461c613dc739e5193eb13860.jpg",
+      "sourceFile": "7088fa4f461c613dc739e5193eb13860.jpg",
+      "sourceWidth": 2880,
+      "sourceHeight": 2160,
+      "sha256": "468c9e0c9c76e4401c41e7ccd35a8ab19db0d09bd4d590fa0006e70117c1b3cd",
+      "width": 1200,
+      "height": 1600,
+      "desktop": "01-full.webp",
+      "thumb": "01-480.webp",
+      "alt": "An adult and two young children kneeling in a farm field, a crate of pink-red plant starts in the foreground and snow-capped mountains behind.",
+      "duplicateOf": null
+    }
+  ],
+  "removedDuplicates": []
+}

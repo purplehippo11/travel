@@ -9,13 +9,13 @@
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="./assets/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/fonts/barlow-condensed-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./base.css?v=20261207">
-  <link rel="stylesheet" href="./style.css?v=20261207">
+  <link rel="stylesheet" href="./base.css?v=20261208">
+  <link rel="stylesheet" href="./style.css?v=20261208">
   <style>
-    /* Layout lives in style.css. These small guards keep the carousel grid
-       track from growing to the 29-thumbnail min-content width, position the
-       overlay arrows, preserve native vertical panning, and keep reduced
-       motion instant despite the smooth thumbnail strip. */
+    /* Layout lives in style.css. These small guards keep the album's thumbnail
+       track from growing to its min-content width, position the overlay
+       arrows, preserve native vertical panning, and keep reduced motion
+       instant despite the smooth thumbnail strip. */
     body[data-layout="desk"] .photo-carousel {
       grid-template-columns: minmax(0, 1fr);
       min-width: 0;
@@ -30,12 +30,14 @@
       body[data-layout="desk"] .photo-thumbs-track { scroll-behavior: auto; }
     }
   </style>
-  <script defer src="./stays.js?v=20261207"></script>
-  <script defer src="./trip.js?v=20261207"></script>
-  <script defer src="./stay-filters.js?v=20261207"></script>
-  <script defer src="./stay-photos.js?v=20261207"></script>
-  <script defer src="./app.js?v=20261207"></script>
-  <script type="module" src="./desk-motion.js?v=20261207"></script>
+  <script defer src="./stays.js?v=20261208"></script>
+  <script defer src="./trip.js?v=20261208"></script>
+  <script defer src="./stay-filters.js?v=20261208"></script>
+  <script defer src="./stay-photos.js?v=20261208"></script>
+  <script defer src="./stay-albums.js?v=20261208"></script>
+  <script defer src="./stay-reviews.js?v=20261208"></script>
+  <script defer src="./app.js?v=20261208"></script>
+  <script type="module" src="./desk-motion.js?v=20261208"></script>
 </head>
 <body data-layout="desk">
   <a class="skip-link" href="#main">Skip to itinerary</a>
@@ -56,18 +58,18 @@
     </section>
   </main>
   <dialog id="stay-photo-dialog" class="photo-dialog" aria-labelledby="stay-photo-caption">
-    <div class="photo-carousel" role="group" aria-roledescription="carousel" aria-label="All listing photos">
+    <div class="photo-carousel" role="group" aria-roledescription="carousel" aria-label="Photos from this stay">
       <header class="photo-heading">
         <h2 id="stay-photo-caption" tabindex="-1">An eco village in Tuscany</h2>
         <p class="photo-meta">
           <span id="stay-photo-place">Province of Arezzo, Italy</span>
           <span aria-hidden="true">·</span>
-          <span id="stay-photo-count">1 of 29</span>
+          <span id="stay-photo-count">1 of 1</span>
         </p>
       </header>
       <div class="photo-scroll">
         <figure class="photo-figure">
-          <div class="photo-stage" role="group" aria-label="Photo 1 of 29">
+          <div class="photo-stage" role="group" aria-label="Photo 1 of 1">
             <div class="photo-print" style="--photo-w: 640px; --photo-ar: 1.4222;">
               <div class="photo-slide">
                 <img id="stay-photo-image" src="./assets/stays/70538-640.webp" width="640" height="450" alt="Two smiling women at a wooden table potting up seedlings into small terracotta and black pots, with a crate of plants, garden beds and stone wall behind.">

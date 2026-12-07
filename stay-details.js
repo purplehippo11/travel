@@ -1,5 +1,7 @@
-// Public Worldpackers listing and review snapshot checked on December 4, 2026.
+// Public Worldpackers listing and review snapshot.
+// Original 29 checked December 6, 2026; eight additions checked December 7, 2026.
 // Description excerpts come from the English listing. Review highlights are summaries.
+// No photography records are added here.
 const stayDetails = {
   "70538": {
     "excerpt": "gardening, fermenting, cheese making, workshops, traditional italian cooking, baking",
@@ -316,6 +318,162 @@ const stayDetails = {
     "reviewHighlights": [
       "One reviewer renovated windows and learned from Cordula about gardening and cooking with a wood-fired oven.",
       "Another described the home as deep in the woods and appreciated that Cordula kept track of working hours."
+    ]
+  },
+  "59787": {
+    "excerpt": "An historic villa at the town Megalopoli, heritage of my family and a landmark for a 100 years",
+    "overview": "A community NGO in a century-old villa, hosting volunteers for cooking, building, gardening, and cultural exchange.",
+    "work": "25 hours per week across kitchen help, building and repairs, farming, gardening, and general maintenance.",
+    "lodging": "Private room or shared dorm.",
+    "meals": "Three meals daily, mostly vegetarian with meat sometimes served.",
+    "daysOff": 2,
+    "requirements": [
+      "Fluent English",
+      "Over 24 years old"
+    ],
+    "extras": "The €2/day contribution helps cover food and electricity. Bikes, laundry, tours, yoga, dance and language classes, and a permaculture course are listed.",
+    "rating": 4.5,
+    "reviewCount": 50,
+    "reviewHighlights": [
+      "Recent reviewers praise plentiful, delicious food and reasonable, respected hours.",
+      "A 4-star reviewer notes regular meat consumption, limited recycling beyond compost, and that the founder decides what and when work happens."
+    ]
+  },
+  "96876": {
+    "excerpt": "Volunteer at our historic castle renovation in Central Portugal (30min from Coimbra, 1.5hrs from Lisbon/Porto).",
+    "overview": "A couple restoring a castle in central Portugal with a dedicated volunteer area, gardens, animals, and a village nearby.",
+    "work": "30 hours per week on building and repairs, gardening, aquaponics, animal care, and restoration projects.",
+    "lodging": "Private room in a dedicated volunteer area with shared bathroom, kitchen, and living space.",
+    "meals": "Three meals daily.",
+    "daysOff": 2,
+    "maximum": "12 weeks",
+    "requirements": [
+      "Intermediate English",
+      "Between 18 and 56 years old"
+    ],
+    "extras": "Fast internet, a dedicated workspace, laundry, and kitchen access are listed. The village has buses and trains for trips to Coimbra, Lisbon, and Porto.",
+    "rating": 5,
+    "reviewCount": 37,
+    "reviewHighlights": [
+      "Recent reviewers say working hours were always respected and the food was amazing.",
+      "One reviewer describes the house and bedrooms as luxury and mentions accessible buses for weekend trips."
+    ]
+  },
+  "76874": {
+    "excerpt": "Join us in cultivating, harvesting, and maintaining an agricultural area where we are transforming monoculture into biodiversity using syntropic farming",
+    "overview": "A regenerative agriculture project near Setúbal, working with syntropic agroecology and hosting Erasmus students alongside volunteers.",
+    "work": "30 hours per week on soil preparation, planting, pruning, weed control, harvesting, pest control, fertilisation, greenhouse seeding, and irrigation.",
+    "lodging": "Private room.",
+    "meals": "Three meals daily, with volunteers taking turns cooking lunch.",
+    "daysOff": 3,
+    "requirements": [
+      "Intermediate English",
+      "Over 18 years old",
+      "Travel insurance"
+    ],
+    "extras": "Basic internet, bikes, laundry, and kitchen access are listed. Arrivals are on Mondays.",
+    "rating": 5,
+    "reviewCount": 37,
+    "reviewHighlights": [
+      "A reviewer says everything outlined in the exchange was correct and the host restocks food when low.",
+      "Others note simple facilities, hot and tiring work, and that the nearest bus stop is a 20-minute walk."
+    ]
+  },
+  "71093": {
+    "excerpt": "I live in the countryside, on a large piece of land where I am developing a permaculture garden project",
+    "overview": "A family-run permaculture place in Brittany with a garden, an autonomous orchard, and beds for aromatic and medicinal plants.",
+    "work": "25 hours per week (5 hours a day) on sowing, planting, harvesting, weeding, building permaculture mounds, pruning, and processing produce.",
+    "lodging": "Shared dorm.",
+    "meals": "Three meals daily.",
+    "daysOff": 2,
+    "requirements": [
+      "Beginner English or Beginner Spanish",
+      "Over 23 years old"
+    ],
+    "extras": "Fast internet, bikes, laundry, kitchen access, French practice, and a free permaculture course are listed.",
+    "rating": 5,
+    "reviewCount": 31,
+    "reviewHighlights": [
+      "Reviewers say the host respects schedules, adapts tasks to ability, and cooks well.",
+      "One reviewer describes the work as heavy at times and the nearest city as 20 minutes away by bike."
+    ]
+  },
+  "30209": {
+    "excerpt": "Here you can learn more about permaculture and a sustainable, self sufficient life in nature",
+    "overview": "A 12-hectare permaculture homestead in Croatia turning the land into an edible landscape, with animals and a food forest.",
+    "work": "25 hours per week on building and repairs, animal care, farming, gardening, and land projects.",
+    "lodging": "Private room, shared dorm, team dorm, or tent.",
+    "meals": "Three meals daily; breakfast at your own time, lunch and dinner together.",
+    "daysOff": 2,
+    "requirements": [
+      "Fluent English or Fluent Croatian",
+      "Between 18 and 80 years old"
+    ],
+    "extras": "The €100 one-time fee covers a week-long permaculture course. Laundry, pick-up, hiking tours, drinks, events, holistic therapies, and a permaculture course are listed.",
+    "rating": 5,
+    "reviewCount": 25,
+    "reviewHighlights": [
+      "Reviewers say there was always plenty of delicious food and that working hours were as described.",
+      "One reviewer notes the farm is remote, with no bus to town, and felt dependent on the family for transport."
+    ]
+  },
+  "97078": {
+    "excerpt": "Experience a genuine 16th-century Catalan masía undergoing restoration.",
+    "overview": "A historic Catalan farmhouse in the mountains, restored with natural materials and run alongside animals, an orchard, and a vegetable garden.",
+    "work": "25 hours per week on animal care, orchard and fruit trees, cleaning, meal preparation, milking, cheese, fencing, bees, and small restoration projects.",
+    "lodging": "Private room.",
+    "meals": "Three meals daily, shared with the hosts.",
+    "daysOff": 2,
+    "maximum": "4 weeks",
+    "requirements": [
+      "Intermediate English or Intermediate Spanish",
+      "Couples and partners only"
+    ],
+    "extras": "Basic internet, laundry, pick-up, and kitchen access are listed.",
+    "rating": 5,
+    "reviewCount": 15,
+    "reviewHighlights": [
+      "Reviewers describe the host as welcoming and flexible about working hours.",
+      "One reviewer says it is better with a friend and that the farm is high in the mountains."
+    ]
+  },
+  "103325": {
+    "excerpt": "Help us with our sustainable projects like a used tyre retaining wall, natural swimming pool, veg garden and construction",
+    "overview": "A family in Moray turning a 1980s bungalow into a more sustainable home, with a private caravan for volunteers.",
+    "work": "25 hours per week on sustainable projects, log splitting, repairs, maintenance, gardening, and cultural cooking.",
+    "lodging": "Private two-bed caravan with a kitchen, toilet, and water supply.",
+    "meals": "Breakfast in the caravan, lunch on the work break, and an evening meal with the family.",
+    "daysOff": 2,
+    "maximum": "6 weeks",
+    "requirements": [
+      "Intermediate English",
+      "Over 18 years old",
+      "Travel insurance"
+    ],
+    "extras": "Basic internet, bikes, surfboards, laundry, pick-up, tours, and kitchen access are listed.",
+    "rating": 5,
+    "reviewCount": 8,
+    "reviewHighlights": [
+      "Reviewers describe the caravan as comfortable and fully equipped, and the family as welcoming.",
+      "One reviewer says hours were well respected and recommends waterproof clothing."
+    ]
+  },
+  "103129": {
+    "excerpt": "My mother and I live in a former railway worker's house directly at the forest edge – surrounded by nature and animals.",
+    "overview": "A mother-and-daughter small farm at the forest edge with horses, sheep, pigs, chickens, ducks, a dog, and cats.",
+    "work": "25 hours per week on painting, animal care, building and repairs, and gardening, with flexible scheduling.",
+    "lodging": "Private room.",
+    "meals": "Three meals daily; breakfast is self-prepared, lunch is usually around 2–3 p.m., and dinner is flexible.",
+    "daysOff": 2,
+    "requirements": [
+      "Intermediate English or Intermediate German"
+    ],
+    "extras": "Fast internet, a dedicated workspace, bikes, laundry, pick-up, drinks, and kitchen access are listed.",
+    "rating": 5,
+    "reviewCount": 7,
+    "reviewHighlights": [
+      "Reviewers say the host is flexible about work and days off and gives volunteers their own space.",
+      "One reviewer enjoyed riding a bike through the forest and swimming in a nearby lake."
     ]
   },
   "40634": {

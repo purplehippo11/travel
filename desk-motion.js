@@ -682,6 +682,33 @@ function onInsightToggle(event) {
 }
 
 /* ------------------------------------------------------------------
+   Filter continuity and sharing feedback
+------------------------------------------------------------------ */
+
+function onFilterToggle(event) {
+  const body = event.detail?.body;
+  if (!body) return;
+  cancel(body);
+  if (!event.detail?.open || reducedMotion.matches) return;
+  // The disclosure remains in normal flow so the result stays connected to the
+  // action. Reveal enough of its paper edge to explain its new footprint.
+  play(body, {
+    clipPath: ["inset(0 0 18% 0)", "inset(0 0 0% 0)"],
+    transform: ["translateY(-4px)", "translateY(0px)"],
+    opacity: [0.72, 1],
+  }, { duration: 0.18, ease: EASE });
+}
+
+function onShareFeedback(event) {
+  const notice = event.detail?.target;
+  if (!notice || reducedMotion.matches) return;
+  play(notice, {
+    opacity: [0.5, 1],
+    transform: ["translateY(2px)", "translateY(0px)"],
+  }, { duration: 0.14, ease: EASE });
+}
+
+/* ------------------------------------------------------------------
    Boot
 ------------------------------------------------------------------ */
 
@@ -705,6 +732,8 @@ function init() {
   document.addEventListener("trip:before-render", safe("before-render", beforeRender));
   document.addEventListener("trip:render", safe("render", afterRender));
   document.addEventListener("trip:bookmark", safe("bookmark", onBookmark));
+  document.addEventListener("trip:filter-toggle", safe("filter-toggle", onFilterToggle));
+  document.addEventListener("trip:share-feedback", safe("share-feedback", onShareFeedback));
 
   staysSection.addEventListener("pointerdown", safe("save-press", onSavePointerDown));
   staysSection.addEventListener("click", safe("save-release", onSaveActivationClick));

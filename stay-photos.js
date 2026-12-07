@@ -1,8 +1,8 @@
 // Local stay thumbnails. Classic script; exposes a global manifest.
-// Each id maps to a 640px (or native, if smaller) and a 320px WebP.
+// Each id maps to a 640px (or native, if smaller) and a 320px (or half-width) WebP.
 // Source photos: Worldpackers host listings. No reuse license was stated
 // on any listing; attribution is Worldpackers / host listing.
-// Generated 2026-12-06 from the verified listing images in assets/stays/.
+// Original covers generated 2026-12-06; eight additions generated 2026-12-07.
 
 const stayPhotos = {
   "70538": {
@@ -207,6 +207,62 @@ const stayPhotos = {
     width: 640,
     height: 480,
     alt: "A blue folding chair and a wooden table with brown and cream fleece laid on it, in a grassy garden in front of a long house with a red tiled roof.",
+  },
+  "59787": {
+    src: "./assets/stays/59787-640.webp",
+    srcSet: "./assets/stays/59787-320.webp 320w, ./assets/stays/59787-640.webp 640w",
+    width: 640,
+    height: 450,
+    alt: "A garden with a small pool, a wooden treehouse platform and a stone-paved terrace among trees.",
+  },
+  "96876": {
+    src: "./assets/stays/96876-640.webp",
+    srcSet: "./assets/stays/96876-320.webp 320w, ./assets/stays/96876-640.webp 640w",
+    width: 640,
+    height: 450,
+    alt: "An aerial view of a castle-like house with red roofs, lawns, gardens and a drive.",
+  },
+  "76874": {
+    src: "./assets/stays/76874-640.webp",
+    srcSet: "./assets/stays/76874-320.webp 320w, ./assets/stays/76874-640.webp 640w",
+    width: 640,
+    height: 450,
+    alt: "Three smiling men stand together in a green vegetable garden.",
+  },
+  "71093": {
+    src: "./assets/stays/71093-640.webp",
+    srcSet: "./assets/stays/71093-320.webp 320w, ./assets/stays/71093-640.webp 640w",
+    width: 640,
+    height: 450,
+    alt: "A long stone farmhouse with a slate roof and potted plants along the front, gravel yard.",
+  },
+  "30209": {
+    src: "./assets/stays/30209-640.webp",
+    srcSet: "./assets/stays/30209-320.webp 320w, ./assets/stays/30209-640.webp 640w",
+    width: 640,
+    height: 450,
+    alt: "A smiling woman stands in a lush vegetable garden with tall yellow sunflowers and broad leaves.",
+  },
+  "97078": {
+    src: "./assets/stays/97078-640.webp",
+    srcSet: "./assets/stays/97078-320.webp 320w, ./assets/stays/97078-640.webp 640w",
+    width: 640,
+    height: 450,
+    alt: "A cluster of old stone farm buildings with tiled roofs on a hillside, hazy mountains behind.",
+  },
+  "103325": {
+    src: "./assets/stays/103325-640.webp",
+    srcSet: "./assets/stays/103325-320.webp 320w, ./assets/stays/103325-640.webp 640w",
+    width: 640,
+    height: 450,
+    alt: "A low stone bungalow with a dark tiled roof and two rounded shrubs on a gravel driveway.",
+  },
+  "103129": {
+    src: "./assets/stays/103129-640.webp",
+    srcSet: "./assets/stays/103129-320.webp 320w, ./assets/stays/103129-640.webp 640w",
+    width: 640,
+    height: 450,
+    alt: "Three adults sit at a garden table in front of a dark timber house, trees and a blue sky behind.",
   },
 };
 
