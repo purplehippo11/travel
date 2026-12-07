@@ -7,9 +7,11 @@ const otherStays = stays.filter((stay) => stay.outside);
 const countries = [...new Set(europeanStays.map((stay) => stay.country))].sort();
 const saved = readShortlist();
 const expandedStays = new Set();
+const expandedInsights = new Set();
 const ideas = document.querySelector("[data-destinations]");
-const postcardLinks = new Map([...ideas.querySelectorAll(".destination-link")]
-  .map((link) => [link.hash.slice("#stay-".length), link]));
+const postcardLinks = new Map(ideas
+  ? [...ideas.querySelectorAll(".destination-link")].map((link) => [link.hash.slice("#stay-".length), link])
+  : []);
 
 function element(tag, className = "", text = "") {
   const node = document.createElement(tag);
@@ -70,12 +72,81 @@ function updateSaveButton(button) {
   }
 }
 
+// stay-photos.js is a classic script loaded before this one. It may be absent;
+// every access is guarded so the desk still renders without a manifest.
+const deskThumbSizes = "(max-width: 640px) 5.5rem, (max-width: 1100px) 6rem, 8rem";
+
+function stayPhotoRecord(id) {
+  let manifest;
+  try {
+    manifest = typeof stayPhotos === "undefined" ? null : stayPhotos;
+  } catch {
+    return null;
+  }
+  const record = manifest?.[id];
+  return record && typeof record === "object" && typeof record.src === "string" && record.src ? record : null;
+}
+
+function stayProfile(stay) {
+  let profiles;
+  try {
+    profiles = typeof stayFilterProfiles === "undefined" ? null : stayFilterProfiles;
+  } catch {
+    return null;
+  }
+  const profile = profiles?.[stay.id];
+  return profile && typeof profile === "object" ? profile : null;
+}
+
+function hideStayPhoto(frame) {
+  frame.hidden = true;
+  frame.style.display = "none";
+}
+
+function makeStayPhoto(stay) {
+  const frame = element("figure", "stay-photo-frame");
+  const record = stayPhotoRecord(stay.id);
+  if (!record) {
+    hideStayPhoto(frame);
+    return frame;
+  }
+  const photo = element("img", "stay-photo");
+  photo.alt = typeof record.alt === "string" ? record.alt : "";
+  photo.loading = "lazy";
+  photo.decoding = "async";
+  const width = Math.round(Number(record.width));
+  const height = Math.round(Number(record.height));
+  photo.width = Number.isFinite(width) && width > 0 ? width : 160;
+  photo.height = Number.isFinite(height) && height > 0 ? height : 120;
+  const srcSet = record.srcSet || record.srcset;
+  if (typeof srcSet === "string" && srcSet.trim()) {
+    photo.srcset = srcSet.trim();
+    const sizes = typeof record.sizes === "string" && record.sizes.trim();
+    photo.sizes = sizes || deskThumbSizes;
+  }
+  photo.src = record.src;
+  photo.addEventListener("error", () => hideStayPhoto(frame), { once: true });
+  const link = externalLink("", listingUrl(stay), "stay-photo-link");
+  link.dataset.stayPhoto = stay.id;
+  link.setAttribute("aria-haspopup", "dialog");
+  link.setAttribute("aria-controls", "stay-photo-dialog");
+  link.append(photo);
+  frame.append(link);
+  return frame;
+}
+
 function makeStayHeading(stay) {
   const copy = element("div", "stay-copy");
   const name = element("h3", "stay-name");
   if (layout === "postcards") name.textContent = stay.title;
   else name.append(externalLink(stay.title, listingUrl(stay)));
   const location = [stay.place, stay.country].filter(Boolean).join(", ");
+  if (layout === "desk") {
+    const heading = element("div", "stay-heading-copy");
+    heading.append(name, element("p", "stay-location", location));
+    copy.append(makeStayPhoto(stay), heading);
+    return copy;
+  }
   copy.append(name, element("p", "stay-location", location));
   const postcard = postcardLinks.get(stay.id)?.querySelector("img");
   if (postcard) {
@@ -106,6 +177,10 @@ function makeStayCard(stay) {
     }
     if (stay.fee) terms.append(element("li", "host-fee", `${stay.fee} host fee`));
     item.append(terms);
+  }
+  if (layout === "desk") {
+    const amenities = stayAmenities(stay);
+    if (amenities) item.append(element("p", "stay-card-amenities", amenities));
   }
   if (layout === "postcards") {
     item.id = `stay-${stay.id}`;
@@ -206,12 +281,183 @@ function makeStayDetails(stay) {
   return details;
 }
 
+function reviewSummary(stay) {
+  const profile = stayProfile(stay);
+  if (!profile) return null;
+  const rating = Number(profile.rating);
+  const count = Number(profile.reviewCount);
+  if (!Number.isFinite(rating) || !Number.isFinite(count) || count <= 0) return null;
+  const source = typeof profile.reviewSource === "string" ? profile.reviewSource : "";
+  return { rating, count, source, external: /aggregat|external/i.test(source) };
+}
+
+function makeReviewCell(stay) {
+  const cell = element("td", "review-col");
+  const summary = reviewSummary(stay);
+  if (!summary) {
+    cell.append(element("span", "review-none", "No reviews listed"));
+    return cell;
+  }
+  const link = externalLink("", `https://www.worldpackers.com/positions/${stay.id}/reviews`, "review-link");
+  link.setAttribute("aria-label", `${summary.rating.toFixed(1)} out of 5 from ${summary.count} ${summary.count === 1 ? "review" : "reviews"}`);
+  link.append(
+    element("span", "stay-rating", `${summary.rating.toFixed(1)}/5`),
+    element("span", "review-count", `${summary.count} ${summary.count === 1 ? "review" : "reviews"}`),
+  );
+  cell.append(link);
+  if (summary.external) cell.append(element("span", "review-source", "External reviews, not Worldpackers"));
+  return cell;
+}
+
+function filtersAsOf() {
+  try {
+    return typeof stayFilterProfilesMeta === "undefined" ? "" : stayFilterProfilesMeta?.asOf || "";
+  } catch {
+    return "";
+  }
+}
+
+function hoursText(profile) {
+  const parts = [];
+  if (profile.hoursPerWeek != null) parts.push(`${profile.hoursPerWeek} hours/week`);
+  if (profile.hoursPerDay != null) parts.push(`${profile.hoursPerDay} hours/day`);
+  return parts.length ? parts.join(", ") : "Not recorded";
+}
+
+function mealsText(profile) {
+  if (profile.mealsPerDay == null) return "Not recorded";
+  const base = `${profile.mealsPerDay} ${profile.mealsPerDay === 1 ? "meal" : "meals"} per day`;
+  if (profile.mealsEveryDay === true) return `${base}, listed every day of the stay`;
+  if (profile.mealsEveryDay === false) return `${base}; the listing records an exception (see cautions)`;
+  return base;
+}
+
+function daysOffText(profile) {
+  if (profile.daysOffPerWeek == null) return "Not recorded";
+  return `${profile.daysOffPerWeek} ${profile.daysOffPerWeek === 1 ? "day" : "days"} off per week`;
+}
+
+function internetText(profile) {
+  if (profile.wifi === true) {
+    if (profile.wifiQuality === "fast") return "Wi-Fi confirmed: fast connection";
+    if (profile.wifiQuality === "basic") return "Wi-Fi confirmed: basic connection";
+    return "Wi-Fi confirmed; speed not stated";
+  }
+  if (profile.wifi === false) return "Wi-Fi not available";
+  return "Wi-Fi not confirmed on the listing";
+}
+
+function bikesText(profile) {
+  if (profile.bikes === true) return "Bikes available";
+  if (profile.bikes === false) return "No bikes";
+  return "Bikes not confirmed";
+}
+
+function lodgingText(profile) {
+  const room = profile.privateRoom === true
+    ? "Private room listed"
+    : profile.privateRoom === false
+      ? "Shared room or dorm listed"
+      : "Room type not confirmed";
+  return [profile.lodging, room].filter(Boolean).join(". ");
+}
+
+function reviewsInsightText(stay) {
+  const summary = reviewSummary(stay);
+  if (!summary) return "No reviews listed";
+  const source = summary.source ? ` (${summary.source})` : "";
+  return `${summary.rating.toFixed(1)}/5 from ${summary.count} ${summary.count === 1 ? "review" : "reviews"}${source}`;
+}
+
+function insightList(title, className, items) {
+  const section = element("div", className);
+  section.append(element("h4", "", title));
+  const list = element("ul", "");
+  for (const item of items) list.append(element("li", "", item));
+  section.append(list);
+  return section;
+}
+
+const evidenceLabels = { meals: "Meals", daysOff: "Days off", wifi: "Wi-Fi", bikes: "Bikes" };
+
+function makeStayInsight(stay) {
+  const profile = stayProfile(stay);
+  const details = element("details", "stay-insight");
+  details.dataset.stayInsight = stay.id;
+  details.open = expandedInsights.has(stay.id);
+  details.append(element("summary", "stay-insight-summary", "Room, meals & notes"));
+  const body = element("div", "stay-insight-body");
+
+  if (!profile) {
+    body.append(element("p", "stay-insight-empty", "Room, meal and Wi-Fi details are not recorded for this stay. Check the listing for current terms."));
+  } else {
+    const facts = element("dl", "stay-insight-facts");
+    const addFact = (label, value) => {
+      if (!value) return;
+      const row = element("div", "stay-insight-fact");
+      row.append(element("dt", "", label), element("dd", "", value));
+      facts.append(row);
+    };
+    addFact("Work schedule", hoursText(profile));
+    addFact("Meals", mealsText(profile));
+    addFact("Days off", daysOffText(profile));
+    addFact("Internet", internetText(profile));
+    addFact("Bikes", bikesText(profile));
+    addFact("Accommodation", lodgingText(profile));
+    addFact("Reviews", reviewsInsightText(stay));
+    if (facts.childElementCount) body.append(facts);
+
+    if (profile.notes?.length) body.append(insightList("Notes & clarifications", "stay-insight-notes", profile.notes));
+    if (profile.cautions?.length) body.append(insightList("Cautions", "stay-insight-cautions stay-cautions", profile.cautions));
+    if (profile.flags?.length) body.append(insightList("Flags", "stay-insight-flags", profile.flags));
+
+    if (profile.evidence && typeof profile.evidence === "object") {
+      const section = element("div", "stay-insight-evidence");
+      section.append(element("h4", "", "Evidence from the listing"));
+      const list = element("dl", "stay-insight-evidence-list");
+      for (const [key, value] of Object.entries(profile.evidence)) {
+        if (!value) continue;
+        const row = element("div", "");
+        row.append(element("dt", "", evidenceLabels[key] || key), element("dd", "", value));
+        list.append(row);
+      }
+      if (list.childElementCount) {
+        section.append(list);
+        body.append(section);
+      }
+    }
+  }
+
+  const source = element("p", "stay-insight-source");
+  const asOf = filtersAsOf();
+  if (asOf) source.append(element("span", "", `Listing checked ${asOf}. `));
+  source.append(externalLink("Source & current terms", profile?.sourceUrl || listingUrl(stay)));
+  body.append(source);
+  details.append(body);
+  return details;
+}
+
+function stayAmenities(stay) {
+  const profile = stayProfile(stay);
+  if (!profile) return "";
+  const parts = [];
+  if (profile.mealsPerDay != null) {
+    parts.push(`${profile.mealsPerDay} meals/day${profile.mealsEveryDay === false ? " (exceptions)" : ""}`);
+  }
+  if (profile.daysOffPerWeek != null) parts.push(`${profile.daysOffPerWeek} days off`);
+  if (profile.wifi === true) parts.push(profile.wifiQuality === "fast" ? "Fast Wi-Fi" : "Wi-Fi");
+  else if (profile.wifi === false) parts.push("No Wi-Fi");
+  else parts.push("Wi-Fi not confirmed");
+  if (profile.bikes === true) parts.push("Bikes");
+  return parts.join(" · ");
+}
+
 function makeStayTable(items) {
   const table = element("table", "stay-table");
   const caption = element("caption", "visually-hidden", "Compare Worldpackers stays");
   const head = element("thead");
   const columns = element("tr");
-  for (const [label, className] of [["Stay", ""], ["Minimum", ""], ["Group", "group-col"], ["Host fee", "fee-col"], ["Shortlist", "save-col"]]) {
+  for (const [label, className] of [["Stay", ""], ["Minimum", ""], ["Group", "group-col"], ["Reviews", "review-col"], ["Host fee", "fee-col"], ["Shortlist", "save-col"]]) {
     const cell = element("th", className, label);
     cell.scope = "col";
     columns.append(cell);
@@ -221,18 +467,29 @@ function makeStayTable(items) {
   const body = element("tbody");
   for (const stay of items) {
     const row = element("tr");
+    row.dataset.stayId = stay.id;
     const name = element("td", "name-cell");
-    const content = makeStayHeading(stay);
-    content.append(element("p", "stay-description", stay.description));
-    name.append(content);
+    name.append(makeStayHeading(stay), element("p", "stay-description", stay.description), makeStayInsight(stay));
     const minimum = element("td", "minimum-cell", stay.minimum);
     minimum.append(element("span", "mobile-terms", stay.pairs ? "Pairs welcome" : "Solo only"));
     if (stay.fee) minimum.append(element("span", "mobile-terms host-fee", `${stay.fee} host fee`));
+    const summary = reviewSummary(stay);
+    const reviewTerms = element("span", "mobile-terms review-terms");
+    if (summary) {
+      reviewTerms.append(
+        element("span", "stay-rating", `${summary.rating.toFixed(1)}/5`),
+        ` · ${summary.count} ${summary.count === 1 ? "review" : "reviews"}${summary.external ? " · External" : ""}`,
+      );
+    } else {
+      reviewTerms.textContent = "No reviews listed";
+    }
+    minimum.append(reviewTerms);
     const group = element("td", "group-col", stay.pairs ? "Pairs welcome" : "Solo only");
+    const review = makeReviewCell(stay);
     const fee = element("td", `fee-col${stay.fee ? " host-fee" : ""}`, stay.fee || "—");
     const save = element("td", "save-col");
     save.append(makeSaveButton(stay));
-    row.append(name, minimum, group, fee, save);
+    row.append(name, minimum, group, review, fee, save);
     body.append(row);
   }
   table.append(caption, head, body);
@@ -240,6 +497,49 @@ function makeStayTable(items) {
 }
 
 const staysSection = document.querySelector("[data-stays]");
+const deskFilterBar = layout === "desk" ? `
+  <div class="filter-toolbar">
+    <button type="button" class="control filter-preset" id="essentials-toggle" aria-pressed="false" aria-controls="stay-results">Trip essentials</button>
+    <details class="advanced-filters" id="advanced-filters">
+      <summary class="control advanced-summary" aria-controls="stay-results">More filters <span id="advanced-filter-count" class="filter-count"></span></summary>
+      <div class="advanced-body">
+        <label class="filter-check"><input type="checkbox" id="filter-pairs" name="pairs"> <span>Pairs welcome</span></label>
+        <label class="filter-check"><input type="checkbox" id="filter-meals" name="meals"> <span>3 meals every day</span></label>
+        <label class="filter-check"><input type="checkbox" id="filter-days-off" name="daysOff"> <span>2+ days off</span></label>
+        <label class="filter-check"><input type="checkbox" id="filter-private-room" name="privateRoom"> <span>Private room available</span></label>
+        <label class="filter-check"><input type="checkbox" id="filter-bikes" name="bikes"> <span>Bikes available</span></label>
+        <label class="filter-check"><input type="checkbox" id="filter-include-unknown" name="includeUnknown"> <span>Include unconfirmed details</span></label>
+        <label class="filter-field">
+          <span>Wi-Fi</span>
+          <select id="filter-wifi" name="wifi">
+            <option value="">Any Wi-Fi</option>
+            <option value="basic">Confirmed basic or fast</option>
+            <option value="fast">Fast Wi-Fi only</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Minimum rating</span>
+          <select id="filter-rating" name="rating">
+            <option value="">Any rating</option>
+            <option value="4">4+</option>
+            <option value="4.5">4.5+</option>
+            <option value="5">5.0</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span>Sort</span>
+          <select id="filter-sort" name="sort">
+            <option value="">Original order</option>
+            <option value="rating">Highest rated</option>
+            <option value="reviews">Most reviews</option>
+            <option value="minimum">Shortest minimum stay</option>
+          </select>
+        </label>
+      </div>
+    </details>
+  </div>
+` : "";
+
 staysSection.innerHTML = `
   <div class="stay-controls">
     <label class="search-control">
@@ -253,6 +553,7 @@ staysSection.innerHTML = `
     <button type="button" class="control shortlist-toggle" id="shortlist-toggle" aria-pressed="false">
       Shortlist <span id="shortlist-count"><span></span></span>
     </button>
+    ${deskFilterBar}
   </div>
   <div class="results-bar">
     <p id="results-count" class="list-count" role="status"></p>
@@ -271,6 +572,12 @@ staysSection.innerHTML = `
   <p id="save-notice" class="visually-hidden" role="status"></p>
 `;
 
+if (layout === "desk") {
+  const resultsBar = staysSection.querySelector(".results-bar");
+  const shortlistToggle = staysSection.querySelector("#shortlist-toggle");
+  if (resultsBar && shortlistToggle) resultsBar.append(shortlistToggle);
+}
+
 const search = document.querySelector("#stay-search");
 const country = document.querySelector("#stay-country");
 const shortlist = document.querySelector("#shortlist-toggle");
@@ -286,6 +593,255 @@ const resultsActions = document.querySelector("#results-actions");
 const resetFilters = document.querySelector("#reset-filters");
 const copyShortlistHere = document.querySelector("#copy-shortlist-here");
 const shortlistCopyNotice = document.querySelector("#shortlist-copy-notice");
+
+const deskFilterControls = layout === "desk" ? {
+  essentials: document.querySelector("#essentials-toggle"),
+  advanced: document.querySelector("#advanced-filters"),
+  count: document.querySelector("#advanced-filter-count"),
+  pairs: document.querySelector("#filter-pairs"),
+  meals: document.querySelector("#filter-meals"),
+  daysOff: document.querySelector("#filter-days-off"),
+  privateRoom: document.querySelector("#filter-private-room"),
+  bikes: document.querySelector("#filter-bikes"),
+  includeUnknown: document.querySelector("#filter-include-unknown"),
+  wifi: document.querySelector("#filter-wifi"),
+  rating: document.querySelector("#filter-rating"),
+  sort: document.querySelector("#filter-sort"),
+} : null;
+
+function activeDeskFilters() {
+  const controls = deskFilterControls;
+  if (!controls?.pairs) return null;
+  return {
+    pairs: controls.pairs.checked,
+    meals: controls.meals.checked,
+    daysOff: controls.daysOff.checked,
+    privateRoom: controls.privateRoom.checked,
+    bikes: controls.bikes.checked,
+    includeUnknown: controls.includeUnknown.checked,
+    wifi: controls.wifi.value,
+    rating: controls.rating.value === "" ? null : Number(controls.rating.value),
+    sort: controls.sort.value,
+  };
+}
+
+function countDeskFilters(filters) {
+  if (!filters) return 0;
+  return [
+    filters.pairs,
+    filters.meals,
+    filters.daysOff,
+    filters.privateRoom,
+    filters.bikes,
+    filters.includeUnknown,
+    filters.wifi !== "",
+    filters.rating != null,
+  ].filter(Boolean).length;
+}
+
+function updateAdvancedCount() {
+  const controls = deskFilterControls;
+  if (!controls?.count) return;
+  const count = countDeskFilters(activeDeskFilters());
+  controls.count.textContent = count > 0 ? String(count) : "";
+  controls.advanced?.classList.toggle("has-active-filters", count > 0);
+}
+
+function applyEssentials() {
+  const controls = deskFilterControls;
+  if (!controls?.pairs) return;
+  controls.pairs.checked = true;
+  controls.meals.checked = true;
+  controls.daysOff.checked = true;
+  controls.privateRoom.checked = false;
+  controls.bikes.checked = false;
+  controls.includeUnknown.checked = false;
+  controls.wifi.value = "basic";
+  controls.rating.value = "4";
+  controls.essentials.setAttribute("aria-pressed", "true");
+  updateAdvancedCount();
+}
+
+function clearEssentialsValues() {
+  const controls = deskFilterControls;
+  if (!controls?.pairs) return;
+  controls.pairs.checked = false;
+  controls.meals.checked = false;
+  controls.daysOff.checked = false;
+  controls.wifi.value = "";
+  controls.rating.value = "";
+  controls.essentials.setAttribute("aria-pressed", "false");
+  updateAdvancedCount();
+}
+
+function clearEssentialsPressed() {
+  deskFilterControls?.essentials?.setAttribute("aria-pressed", "false");
+}
+
+function resetDeskFilters() {
+  const controls = deskFilterControls;
+  if (!controls?.pairs) return;
+  for (const control of [controls.pairs, controls.meals, controls.daysOff, controls.privateRoom, controls.bikes, controls.includeUnknown]) {
+    control.checked = false;
+  }
+  controls.wifi.value = "";
+  controls.rating.value = "";
+  controls.sort.value = "";
+  controls.essentials.setAttribute("aria-pressed", "false");
+  updateAdvancedCount();
+}
+
+function matchesDeskFilters(stay, filters, profile) {
+  if (filters.pairs && stay.pairs !== true) return false;
+
+  if (filters.meals && !(profile && profile.mealsPerDay >= 3 && profile.mealsEveryDay === true)) return false;
+  if (filters.daysOff && !(profile && profile.daysOffPerWeek >= 2)) return false;
+
+  const privateRoom = profile ? profile.privateRoom : null;
+  if (filters.privateRoom && privateRoom !== true && !(filters.includeUnknown && privateRoom === null)) return false;
+
+  const bikes = profile ? profile.bikes : null;
+  if (filters.bikes && bikes !== true && !(filters.includeUnknown && bikes === null)) return false;
+
+  if (filters.wifi) {
+    const wifi = profile ? profile.wifi : null;
+    if (wifi === false) return false;
+    if (wifi === null) {
+      if (!filters.includeUnknown) return false;
+    } else if (filters.wifi === "fast" && profile.wifiQuality !== "fast") {
+      return false;
+    }
+  }
+
+  if (filters.rating != null) {
+    const rating = profile ? Number(profile.rating) : NaN;
+    if (!Number.isFinite(rating) || rating < filters.rating) return false;
+  }
+
+  return true;
+}
+
+function minimumDays(stay, profile) {
+  if (profile && Number.isFinite(Number(profile.minDays))) return Number(profile.minDays);
+  const match = /(\d+)\s*(day|week)/i.exec(stay.minimum || "");
+  if (!match) return null;
+  return Number(match[1]) * (match[2].toLowerCase() === "week" ? 7 : 1);
+}
+
+function sortStays(items, sort) {
+  if (!sort) return items;
+  const profiles = new Map();
+  const profileOf = (stay) => {
+    if (!profiles.has(stay.id)) profiles.set(stay.id, stayProfile(stay));
+    return profiles.get(stay.id);
+  };
+  const valueOf = (stay) => {
+    const profile = profileOf(stay);
+    if (sort === "rating") return profile && Number.isFinite(Number(profile.rating)) ? Number(profile.rating) : null;
+    if (sort === "reviews") return profile && Number.isFinite(Number(profile.reviewCount)) ? Number(profile.reviewCount) : null;
+    if (sort === "minimum") return minimumDays(stay, profile);
+    return null;
+  };
+  return items
+    .map((stay, index) => ({ stay, index, value: valueOf(stay) }))
+    .sort((a, b) => {
+      if (a.value == null && b.value == null) return a.index - b.index;
+      if (a.value == null) return 1;
+      if (b.value == null) return -1;
+      const diff = sort === "minimum" ? a.value - b.value : b.value - a.value;
+      return diff || a.index - b.index;
+    })
+    .map((entry) => entry.stay);
+}
+
+const photoDialog = document.querySelector("#stay-photo-dialog");
+const photoDialogImage = document.querySelector("#stay-photo-image");
+const photoDialogCaption = document.querySelector("#stay-photo-caption");
+const photoDialogSource = document.querySelector("#stay-photo-source");
+let photoTrigger = null;
+let photoLock = false;
+let photoOverflow = "";
+
+function openStayPhoto(link, stay) {
+  if (!photoDialog || !photoDialogImage || typeof photoDialog.showModal !== "function") return;
+  const record = stayPhotoRecord(stay.id);
+  const profile = stayProfile(stay);
+  const thumb = link.querySelector("img");
+  const source = record?.src || thumb?.currentSrc || thumb?.src || "";
+  if (!source) return;
+
+  photoDialogImage.src = source;
+  const srcSet = record?.srcSet || record?.srcset || thumb?.getAttribute("srcset");
+  if (srcSet) photoDialogImage.srcset = srcSet;
+  else photoDialogImage.removeAttribute("srcset");
+  photoDialogImage.alt = record?.alt || thumb?.alt || stay.title;
+  const width = Math.round(Number(record?.width ?? thumb?.naturalWidth));
+  const height = Math.round(Number(record?.height ?? thumb?.naturalHeight));
+  const hasWidth = Number.isFinite(width) && width > 0;
+  const hasHeight = Number.isFinite(height) && height > 0;
+  if (hasWidth) photoDialogImage.width = width;
+  else photoDialogImage.removeAttribute("width");
+  if (hasHeight) photoDialogImage.height = height;
+  else photoDialogImage.removeAttribute("height");
+
+  // Present at the source's own CSS width, never larger; narrower viewports
+  // scale it down through max-width instead of upscaling the resource.
+  const recordSizes = typeof record?.sizes === "string" ? record.sizes.trim() : "";
+  photoDialogImage.sizes = recordSizes || (hasWidth ? `${width}px` : "100vw");
+  if (hasWidth) {
+    photoDialogImage.style.width = `${width}px`;
+    photoDialogImage.style.maxWidth = "100%";
+    photoDialogImage.style.height = "auto";
+  } else {
+    photoDialogImage.style.width = "";
+    photoDialogImage.style.maxWidth = "";
+    photoDialogImage.style.height = "";
+  }
+
+  const location = [stay.place, stay.country].filter(Boolean).join(", ");
+  photoDialogCaption.textContent = [stay.title, location].filter(Boolean).join(" · ");
+  photoDialogSource.href = profile?.sourceUrl || listingUrl(stay);
+  photoDialogSource.textContent = "Source & current terms";
+
+  photoTrigger = link;
+  try {
+    photoDialog.showModal();
+  } catch {
+    photoTrigger = null;
+    return;
+  }
+  if (!photoLock) {
+    photoOverflow = document.body.style.overflow;
+    photoLock = true;
+    document.body.style.overflow = "hidden";
+  }
+  document.dispatchEvent(new CustomEvent("trip:photo-open", {
+    detail: { dialog: photoDialog, trigger: link },
+  }));
+}
+
+if (layout === "desk" && photoDialog) {
+  staysSection.addEventListener("click", (event) => {
+    const link = event.target.closest(".stay-photo-link");
+    if (!link || typeof photoDialog.showModal !== "function") return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const stay = stays.find((item) => item.id === link.dataset.stayPhoto);
+    if (!stay) return;
+    event.preventDefault();
+    openStayPhoto(link, stay);
+  });
+
+  photoDialog.addEventListener("close", () => {
+    if (photoLock) {
+      document.body.style.overflow = photoOverflow;
+      photoLock = false;
+    }
+    document.dispatchEvent(new CustomEvent("trip:photo-close", { detail: { dialog: photoDialog } }));
+    const target = photoTrigger?.isConnected ? photoTrigger : document.querySelector("#stay-search");
+    photoTrigger = null;
+    target?.focus?.({ preventScroll: true });
+  });
+}
 const atlasPreviewCount = 4;
 const atlasMore = layout === "atlas" ? element("button", "control atlas-more") : null;
 let atlasExpanded = false;
@@ -308,17 +864,29 @@ function normalize(text) {
   return text.toLowerCase().normalize("NFD").replace(/\p{Mark}/gu, "").replaceAll("ø", "o");
 }
 
-function renderStays(animateChange = false) {
+function renderStays(animateChange = false, reason = "") {
   if (animateChange) signalPostcards(staysSection, "before-results");
   for (const details of staysSection.querySelectorAll("[data-stay-details]")) {
     if (details.open) expandedStays.add(details.dataset.stayDetails);
     else expandedStays.delete(details.dataset.stayDetails);
   }
+  for (const details of staysSection.querySelectorAll("[data-stay-insight]")) {
+    if (details.open) expandedInsights.add(details.dataset.stayInsight);
+    else expandedInsights.delete(details.dataset.stayInsight);
+  }
   const words = normalize(search.value).trim().split(/\s+/).filter(Boolean);
   const selectedCountry = country.value;
   const onlySaved = shortlist.getAttribute("aria-pressed") === "true";
-  const defaultView = !words.length && !selectedCountry && !onlySaved;
+  const deskFilters = layout === "desk" ? activeDeskFilters() : null;
+  const filtersActive = countDeskFilters(deskFilters) > 0;
+  const sortActive = Boolean(deskFilters?.sort);
+  const defaultView = !words.length && !selectedCountry && !onlySaved && !filtersActive;
   const shortlistView = layout === "postcards" && onlySaved;
+  const profiles = new Map();
+  const profileOf = (stay) => {
+    if (!profiles.has(stay.id)) profiles.set(stay.id, stayProfile(stay));
+    return profiles.get(stay.id);
+  };
 
   function matches(stay) {
     if (shortlistView) return saved.has(stay.id);
@@ -327,18 +895,29 @@ function renderStays(animateChange = false) {
     if (selectedCountry && selectedCountry !== "outside" && selectedCountry !== stay.country) return false;
     const extra = layout === "postcards" ? stayDetails[stay.id] : null;
     const terms = extra ? [...stayTerms(stay), stay.fee, extra.maximum, extra.planningNote, ...(extra.requirements ?? [])] : [];
-    const searchable = normalize([stay.title, stay.place, stay.country, stay.type, stay.description, extra?.overview, extra?.work, extra?.lodging, extra?.meals, ...terms].join(" "));
-    return words.every((word) => searchable.includes(word));
+    const parts = [stay.title, stay.place, stay.country, stay.type, stay.description, extra?.overview, extra?.work, extra?.lodging, extra?.meals, ...terms];
+    if (layout === "desk") {
+      const profile = profileOf(stay);
+      if (profile) parts.push(JSON.stringify(profile));
+    }
+    const searchable = normalize(parts.join(" "));
+    if (!words.every((word) => searchable.includes(word))) return false;
+    if (layout === "desk" && deskFilters && !matchesDeskFilters(stay, deskFilters, profileOf(stay))) return false;
+    return true;
   }
 
-  const inEurope = europeanStays.filter(matches);
-  const elsewhere = otherStays.filter(matches);
+  if (layout === "desk") updateAdvancedCount();
+  const inEurope = sortStays(europeanStays.filter(matches), deskFilters?.sort || "");
+  const elsewhere = sortStays(otherStays.filter(matches), deskFilters?.sort || "");
   const count = inEurope.length + (defaultView ? 0 : elsewhere.length);
   const resultText = defaultView ? `${inEurope.length} stays in Europe` : `${count} ${count === 1 ? "result" : "results"}`;
   resultsCount.textContent = shortlistView
     ? `${count} saved ${count === 1 ? "stay" : "stays"} · Saved in this browser`
     : resultText;
   shortlistCount.textContent = saved.size;
+  document.dispatchEvent(new CustomEvent("trip:before-render", {
+    detail: { layout, animate: animateChange, reason },
+  }));
   results.replaceChildren();
 
   if (inEurope.length) {
@@ -374,12 +953,19 @@ function renderStays(animateChange = false) {
     copyShortlistHere.hidden = !shortlistView || count === 0;
     resultsActions.hidden = resetFilters.hidden && copyShortlistHere.hidden;
     shortlistCopyNotice.textContent = "";
+  } else if (layout === "desk") {
+    resetFilters.hidden = defaultView && !sortActive;
+    resetFilters.textContent = onlySaved && saved.size === 0 ? "Browse stays" : "Clear filters";
+    copyShortlistHere.hidden = !onlySaved || count === 0;
+    resultsActions.hidden = resetFilters.hidden && copyShortlistHere.hidden;
+    shortlistCopyNotice.textContent = "";
   }
 
   for (const button of document.querySelectorAll("[data-map-country]")) {
     button.setAttribute("aria-pressed", String(button.dataset.mapCountry === selectedCountry));
   }
   if (animateChange) signalPostcards(staysSection, "results");
+  document.dispatchEvent(new CustomEvent("trip:render", { detail: { layout, animate: animateChange, reason } }));
 }
 
 function toggleSave(event) {
@@ -402,7 +988,7 @@ function toggleSave(event) {
     const selector = layout === "postcards" ? ".stay-card > [data-save]" : "[data-save]";
     const primaryButton = button.closest(".stay-card")?.querySelector(":scope > [data-save]") || button;
     const index = [...document.querySelectorAll(selector)].indexOf(primaryButton);
-    renderStays(true);
+    renderStays(true, "shortlist");
     const remaining = document.querySelectorAll(selector);
     (remaining[index] || remaining[index - 1] || shortlist).focus();
   } else {
@@ -411,26 +997,81 @@ function toggleSave(event) {
     signalPostcards(button, "bookmark");
   }
   signalPostcards(shortlistCount, "shortlist-count", { added: !wasSaved });
+  if (layout === "desk") {
+    document.dispatchEvent(new CustomEvent("trip:bookmark", {
+      detail: { button, added: !wasSaved, stayId: id },
+    }));
+  }
   updateShare();
 }
 
-search.addEventListener("input", () => renderStays());
-country.addEventListener("change", () => renderStays(true));
+search.addEventListener("input", () => renderStays(false, "search"));
+country.addEventListener("change", () => renderStays(true, "country"));
 shortlist.addEventListener("click", () => {
   shortlist.setAttribute("aria-pressed", String(shortlist.getAttribute("aria-pressed") !== "true"));
-  renderStays(true);
+  renderStays(true, "shortlist");
 });
 staysSection.addEventListener("click", toggleSave);
 resetFilters.addEventListener("click", () => {
-  if (shortlist.getAttribute("aria-pressed") === "true") {
+  if (layout === "desk") {
+    search.value = "";
+    country.value = "";
+    shortlist.setAttribute("aria-pressed", "false");
+    resetDeskFilters();
+  } else if (shortlist.getAttribute("aria-pressed") === "true") {
     shortlist.setAttribute("aria-pressed", "false");
   } else {
     search.value = "";
     country.value = "";
   }
-  renderStays(true);
+  renderStays(true, "reset");
   search.focus();
 });
+
+if (deskFilterControls?.essentials) {
+  if (deskFilterControls.advanced) {
+    const advanced = deskFilterControls.advanced;
+    const advancedBody = advanced.querySelector(".advanced-body");
+    const syncAdvancedBody = () => {
+      if (advancedBody) advancedBody.hidden = !advanced.open;
+    };
+    advanced.addEventListener("toggle", syncAdvancedBody);
+    advanced.open = !matchMedia("(max-width: 820px)").matches;
+    syncAdvancedBody();
+  }
+  updateAdvancedCount();
+
+  deskFilterControls.essentials.addEventListener("click", () => {
+    const on = deskFilterControls.essentials.getAttribute("aria-pressed") !== "true";
+    if (on) applyEssentials();
+    else clearEssentialsValues();
+    renderStays(true, "filters");
+  });
+
+  const advancedControls = [
+    deskFilterControls.pairs,
+    deskFilterControls.meals,
+    deskFilterControls.daysOff,
+    deskFilterControls.privateRoom,
+    deskFilterControls.bikes,
+    deskFilterControls.includeUnknown,
+    deskFilterControls.wifi,
+    deskFilterControls.rating,
+  ];
+  for (const control of advancedControls) {
+    if (!control) continue;
+    control.addEventListener("change", () => {
+      clearEssentialsPressed();
+      updateAdvancedCount();
+      renderStays(true, "filters");
+    });
+  }
+
+  deskFilterControls.sort?.addEventListener("change", () => {
+    clearEssentialsPressed();
+    renderStays(true, "sort");
+  });
+}
 
 const map = document.querySelector("[data-map]");
 if (map) {
@@ -501,7 +1142,7 @@ if (layout === "postcards") {
       postcardLinks.get(previous.postcard)?.focus({ preventScroll: true });
     }
   });
-} else {
+} else if (layout === "atlas" && ideas) {
   for (const place of destinations) {
     const item = element("article", "destination");
     const copy = element("div", "destination-copy");
@@ -547,7 +1188,7 @@ function revealLinkedStay(moveFocus = false) {
 }
 
 const decisionArea = document.querySelector("[data-decisions]");
-if (!decisionArea.childElementCount) {
+if (decisionArea && !decisionArea.childElementCount) {
   const decisionList = element("ul");
   for (const decision of decisions) decisionList.append(element("li", "", decision));
   decisionArea.append(element("h3", "", "To decide"), decisionList);

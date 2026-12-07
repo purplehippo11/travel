@@ -1,0 +1,10 @@
+{
+  "prompt": "Worldpackers host listing photo 63350. Source EXIF orientation 6; auto-oriented 90 degrees clockwise before resizing. Native source 640x480 (appears as 480x640 after orientation); large variant emitted at 480x640 WebP, quality 82, aspect ratio preserved, no crop. Native width is below 640, so the large file is not upscaled. Source: https://d34ad2g4hirisc.cloudfront.net/volunteer_positions/photos/000/063/350/original/2683edcb5b27a66acda5d005590457a4.jpg. Worldpackers / host listing, no reuse license stated.",
+  "source": "https://d34ad2g4hirisc.cloudfront.net/volunteer_positions/photos/000/063/350/original/2683edcb5b27a66acda5d005590457a4.jpg",
+  "sourcePage": "https://www.worldpackers.com/positions/63350",
+  "sourceDimensions": "640x480",
+  "license": "Worldpackers / host listing, no reuse license stated",
+  "alt": "Shaded courtyard beside a low building with large windows, blue metal racks of glazed ceramic pots and tableware, outdoor dining furniture and wooded hill behind.",
+  "note": "Verified listing image. Stored 640x480 sideways with EXIF orientation 6; after 90-degree clockwise orientation it is 480x640, so the large file stays at native width and is not upscaled.",
+  "createdAt": "2026-12-06T00:00:00.000Z"
+}

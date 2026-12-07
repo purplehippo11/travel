@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Worldpackers stays and travel ideas for our summer 2027 Europe trip.">
+  <meta name="theme-color" content="#3b2345">
+  <title>Europe 2027 · Atlas</title>
+  <link rel="stylesheet" href="../base.css">
+  <link rel="stylesheet" href="./atlas.css">
+  <script defer src="../stays.js"></script>
+  <script defer src="../trip.js"></script>
+  <script defer src="../app.js"></script>
+</head>
+<body data-layout="atlas">
+  <a class="skip-link" href="#main">Skip to itinerary</a>
+  <header class="atlas-header">
+    <div class="shell atlas-header-inner">
+      <h1>Europe <span>2027</span></h1>
+      <nav aria-label="Itinerary">
+        <a href="#worldpackers">Worldpackers</a>
+        <a href="#general-travel">General travel</a>
+      </nav>
+      <div class="share-slot" data-share></div>
+    </div>
+  </header>
+  <main class="atlas-body shell" id="main" tabindex="-1">
+    <section id="worldpackers" aria-labelledby="worldpackers-title">
+      <div class="atlas-section-head">
+        <h2 id="worldpackers-title">Worldpackers</h2>
+        <p>Pick a country on the map.</p>
+      </div>
+      <div class="atlas-layout">
+        <figure class="map-figure">
+          <div class="country-map">
+            <img src="../assets/europe-map.webp" alt="" width="920" height="800" fetchpriority="high">
+            <div data-map></div>
+          </div>
+          <figcaption><span>Summer 2027</span><a href="https://www.naturalearthdata.com/about/terms-of-use/">Map data by Natural Earth</a></figcaption>
+        </figure>
+        <div data-stays></div>
+      </div>
+      <noscript><p>Enable JavaScript to use the map and saved links.</p></noscript>
+    </section>
+    <section class="atlas-travel" id="general-travel" aria-labelledby="travel-title">
+      <h2 id="travel-title">General travel</h2>
+      <div data-destinations></div>
+      <div data-decisions></div>
+    </section>
+  </main>
+</body>
+</html>

@@ -82,6 +82,61 @@ const stays = [
     description: "Lend a hand in the garden and with outdoor projects.",
   },
   {
+    id: "58290", title: "A smallholding in southwest Scotland", place: "Dumfries and Galloway", country: "United Kingdom",
+    type: "Farmstay", minimum: "2 weeks", pairs: true,
+    description: "Help with farming, DIY, tractor upkeep, and alpaca care on a smallholding with a large garden.",
+  },
+  {
+    id: "105987", title: "A farm and glamping stay near Westport", place: "Westport, County Mayo", country: "Ireland",
+    type: "Farmstay", minimum: "1 week", pairs: true,
+    description: "Help with animals, glamping units, gardening, and painting on a family farm with Connemara ponies.",
+  },
+  {
+    id: "103647", title: "An old house and garden in Stralsund", place: "Stralsund", country: "Germany",
+    type: "Homestay", minimum: "1 week", pairs: true,
+    description: "Help paint, repair, and garden at an old house with a large chemical-free garden. The host bakes.",
+  },
+  {
+    id: "91411", title: "An eco and wellness property in Kockengen", place: "Kockengen, Utrecht", country: "Netherlands",
+    type: "Eco/wellness property", minimum: "30 days", pairs: true,
+    description: "Clean short-stay rentals and help with gardening, carpentry, painting, and repairs.",
+  },
+  {
+    id: "75048", title: "A family farm in Unterstockstall", place: "Unterstockstall", country: "Austria",
+    type: "Farmstay", minimum: "3 weeks", pairs: true,
+    description: "Help with goats, sheep, cows, horses, and chickens on a family farm with a volunteer guesthouse.",
+  },
+  {
+    id: "73644", title: "A vegan animal sanctuary in Tábua", place: "Tábua, Coimbra District", country: "Portugal",
+    type: "Farmstay", minimum: "4 weeks", pairs: true, fee: "€5/day",
+    description: "Care for rescued farm animals and help with cleaning, repairs, and painting at a vegan sanctuary.",
+  },
+  {
+    id: "100916", title: "A family stay in Alocén", place: "Alocén, Guadalajara", country: "Spain",
+    type: "Farmstay", minimum: "2 weeks", pairs: true,
+    description: "Help with childcare, housework, meals, and occasional garden tasks for a family with a three-year-old.",
+  },
+  {
+    id: "89187", title: "A house and garden in the Ain", place: "Veyrin, Ain", country: "France",
+    type: "Homestay", minimum: "10 days", pairs: true,
+    description: "Help with an organic garden, housekeeping, and hosting pilgrims at a large house in a hamlet near the Alps.",
+  },
+  {
+    id: "109690", title: "A countryside homestay in Abruzzo", place: "Castel Frentano, Province of Chieti", country: "Italy",
+    type: "Homestay", minimum: "1 week", pairs: true, fee: "€40/week",
+    description: "Help with cleaning, cooking, animals, and painting at a countryside home about 20 minutes from the sea.",
+  },
+  {
+    id: "71397", title: "A vegetable garden stay in Kastoria", place: "Kastoria", country: "Greece",
+    type: "Homestay", minimum: "1 week", pairs: true,
+    description: "Plant, harvest, and care for a permaculture vegetable garden with a family in Kastoria.",
+  },
+  {
+    id: "108862", title: "A permaculture garden in Topusko", place: "Općina Topusko", country: "Croatia",
+    type: "Permaculture", minimum: "1 week", pairs: true,
+    description: "Help with gardening, natural building, animals, and cooking over fire at a rural permaculture project.",
+  },
+  {
     id: "40634", title: "An organic farm in Alaska", place: "Palmer, Alaska", country: "United States", outside: true,
     url: "https://www.worldpackers.com/positions/40634?source=web_discover_ab_full",
     type: "Farm", pairs: true,

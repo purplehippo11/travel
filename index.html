@@ -3,99 +3,49 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Travel ideas and Worldpackers stays for our summer 2027 Europe trip.">
-  <meta name="theme-color" content="#eaf4ef">
-  <title>Europe 2027 · Postcards</title>
+  <meta name="description" content="Our summer 2027 Europe trip: compare Worldpackers stays by room, meals, days off, Wi-Fi and reviews, then shortlist the ones we like.">
+  <meta name="theme-color" content="#c9a878">
+  <title>Europe Summer 2027 · Worldpackers stays</title>
+  <link rel="preload" href="./assets/fonts/barlow-condensed-700-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/barlow-condensed-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./base.css">
-  <link rel="stylesheet" href="./postcards.css">
+  <link rel="stylesheet" href="./style.css">
   <script defer src="./stays.js"></script>
-  <script defer src="./stay-details.js"></script>
+  <script defer src="./trip.js"></script>
+  <script defer src="./stay-filters.js"></script>
+  <script defer src="./stay-photos.js"></script>
   <script defer src="./app.js"></script>
-  <script type="module" src="./postcards-motion.js"></script>
+  <script type="module" src="./desk-motion.js"></script>
 </head>
-<body data-layout="postcards">
+<body data-layout="desk">
   <a class="skip-link" href="#main">Skip to itinerary</a>
-  <header class="post-header shell">
-    <nav aria-label="Itinerary">
-      <a href="#general-travel">General travel</a>
-      <a href="#worldpackers">Worldpackers</a>
-    </nav>
-    <div class="share-slot" data-share></div>
-  </header>
-  <main id="main" tabindex="-1">
-    <div class="post-top">
-      <div class="shell">
-        <div class="post-title"><h1>Europe</h1><p>Summer 2027</p></div>
-        <section id="general-travel" aria-labelledby="travel-title">
-          <h2 id="travel-title">General travel</h2>
-          <p class="post-intro">Postcards from our Worldpackers list.</p>
-          <div data-destinations>
-            <article class="destination">
-              <a class="destination-link" href="#stay-70538" aria-label="Arezzo — see stay details and reviews">
-                <div class="destination-media">
-                  <img class="destination-image" src="./assets/arezzo.webp"
-                    srcset="./assets/arezzo-480.webp 480w, ./assets/arezzo-800.webp 800w, ./assets/arezzo-1120.webp 1120w, ./assets/arezzo.webp 1440w"
-                    sizes="(max-width: 560px) calc(100vw - 2rem), (max-width: 690px) calc(100vw - 2.5rem), (max-width: 850px) calc(52.83vw - 1.8rem), (max-width: 1380px) calc(52.83vw - 3.12rem), 42.45rem"
-                    width="1440" height="809" fetchpriority="high" alt="Hills and farmland near Arezzo in Tuscany">
-                </div>
-                <div class="destination-copy">
-                  <h3>Arezzo</h3>
-                  <p class="destination-country">Tuscany, Italy</p>
-                  <p class="destination-note">An eco village in Tuscany</p>
-                  <span class="destination-action">See stay</span>
-                </div>
-              </a>
-            </article>
-            <article class="destination">
-              <a class="destination-link" href="#stay-101085" aria-label="Etne — see stay details and reviews">
-                <div class="destination-media">
-                  <img class="destination-image" src="./assets/etne.webp"
-                    srcset="./assets/etne-400.webp 400w, ./assets/etne-640.webp 640w, ./assets/etne.webp 800w"
-                    sizes="(max-width: 560px) calc(50vw - 1.35rem), (max-width: 690px) calc(50vw - 1.6rem), (max-width: 850px) calc(25.92vw - .88rem), (max-width: 1380px) calc(25.92vw - 1.53rem), 20.83rem"
-                    width="800" height="600" alt="Mountains and green countryside around Etne, Norway">
-                </div>
-                <div class="destination-copy">
-                  <h3>Etne</h3>
-                  <p class="destination-country">Norway</p>
-                  <p class="destination-note">Farm life in western Norway</p>
-                  <span class="destination-action">See stay</span>
-                </div>
-              </a>
-            </article>
-            <article class="destination">
-              <a class="destination-link" href="#stay-106008" aria-label="Dragør — see stay details and reviews">
-                <div class="destination-media">
-                  <img class="destination-image" src="./assets/dragor.webp"
-                    srcset="./assets/dragor-400.webp 400w, ./assets/dragor-640.webp 640w, ./assets/dragor.webp 800w"
-                    sizes="(max-width: 560px) calc(50vw - 1.35rem), (max-width: 690px) calc(50vw - 1.6rem), (max-width: 850px) calc(25.92vw - .88rem), (max-width: 1380px) calc(25.92vw - 1.53rem), 20.83rem"
-                    width="800" height="533" alt="Boats along the harbor in Dragør, Denmark">
-                </div>
-                <div class="destination-copy">
-                  <h3>Dragør</h3>
-                  <p class="destination-country">Denmark</p>
-                  <p class="destination-note">A family stay near Copenhagen</p>
-                  <span class="destination-action">See stay</span>
-                </div>
-              </a>
-            </article>
-          </div>
-          <div class="post-decisions" data-decisions>
-            <h3>To decide</h3>
-            <ul>
-              <li>Dates</li>
-              <li>Budget per person</li>
-              <li>Group size</li>
-            </ul>
-          </div>
-        </section>
-      </div>
+  <header class="desk-header">
+    <div class="shell desk-header-inner">
+      <h1>Europe <span>Summer 2027</span></h1>
+      <nav aria-label="Itinerary">
+        <a href="#worldpackers">Worldpackers</a>
+      </nav>
+      <div class="share-slot" data-share></div>
     </div>
-    <section class="post-stays shell" id="worldpackers" aria-labelledby="worldpackers-title">
+  </header>
+  <main class="shell desk-body" id="main" tabindex="-1">
+    <section class="desk-stays" id="worldpackers" aria-labelledby="worldpackers-title">
       <h2 id="worldpackers-title">Worldpackers</h2>
-      <p class="listing-source-note">Listings checked <time datetime="2026-12-04">December 4, 2026</time>. Confirm dates and terms with the host.</p>
       <div data-stays></div>
       <noscript><p>Enable JavaScript to browse the saved links.</p></noscript>
     </section>
   </main>
+  <dialog id="stay-photo-dialog" class="photo-dialog" aria-labelledby="stay-photo-caption">
+    <figure class="photo-dialog-figure">
+      <img id="stay-photo-image" src="./assets/stays/70538-640.webp" alt="Two smiling women at a wooden table potting up seedlings into small terracotta and black pots, with a crate of plants, garden beds and stone wall behind.">
+      <figcaption id="stay-photo-caption"></figcaption>
+    </figure>
+    <footer class="photo-dialog-footer">
+      <a id="stay-photo-source" href="#" target="_blank" rel="noopener">Source &amp; current terms</a>
+      <form method="dialog">
+        <button type="submit" class="control" data-photo-close>Close</button>
+      </form>
+    </footer>
+  </dialog>
 </body>
 </html>

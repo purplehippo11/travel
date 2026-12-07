@@ -1,0 +1,13 @@
+{
+  "name": "travel",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Static travel site with a prebuilt browser Motion bundle",
+  "scripts": {
+    "vendor:motion": "esbuild scripts/motion-entry.js --bundle --format=esm --minify --target=es2020 --platform=browser --legal-comments=none --outfile=assets/vendor/motion-15.0.1.js && node scripts/verify-motion-bundle.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "motion": "15.0.1"
+  }
+}

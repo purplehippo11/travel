@@ -356,5 +356,261 @@ const stayDetails = {
       "One volunteer helped with animals and maintenance, picked mandarins and enjoyed the meals.",
       "Another described a quiet, remote stay with light workloads, basic facilities and firm beds."
     ]
+  },
+
+  "58290": {
+    "excerpt": "Volunteers can help with general maintenance of the smallholding, feeding, fencing, tractor maintenance and hay making in late summer.",
+    "overview": "A smallholding with a large garden in rural Dumfries and Galloway. The host family also keeps alpacas and a friendly dog.",
+    "work": "20 hours per week listed. Feeding, fencing, hay making, tractor maintenance, garden clearing and DIY, mostly in the morning with afternoons free.",
+    "lodging": "Private room in a volunteer caravan.",
+    "meals": "Breakfast, lunch and dinner daily.",
+    "daysOff": 2,
+    "maximum": "12 weeks",
+    "requirements": [
+      "Beginner English",
+      "Ages 18–50",
+      "Certificate of good conduct or police check",
+      "The host cannot cater for a vegan diet"
+    ],
+    "extras": "Fast internet, bikes, laundry and pickup from the Newton Stewart bus are listed.",
+    "rating": 5,
+    "reviewCount": 26,
+    "reviewsOnListing": true,
+    "reviewHighlights": [
+      "Reviewers said the work was easy or never more than about 3.5 hours a day, and that days off were respected.",
+      "One reviewer described the volunteer caravan as cosy and private; another said the hosts packed lunches for days out.",
+      "A reviewer called the location remote, with villages and walks reached by bike."
+    ]
+  },
+
+  "105987": {
+    "excerpt": "We run a small, family-owned glamping and farm stay just outside Westport on the Wild Atlantic Way.",
+    "overview": "A family glamping and farm stay outside Westport with Connemara ponies, a dog and views towards Croagh Patrick.",
+    "work": "25 hours per week listed, about 5 hours a day over 5 days. Cleaning glamping units, outdoor upkeep, light gardening, painting and animal care.",
+    "lodging": "Private room or shared dorm.",
+    "meals": "Breakfast, lunch and dinner daily.",
+    "daysOff": 2,
+    "maximum": "4 weeks",
+    "requirements": [
+      "Intermediate English",
+      "Ages 20–50",
+      "EU passport or U.S. visa/citizenship",
+      "Travel insurance"
+    ],
+    "extras": "Fast internet, bikes, kitchen access and laundry are listed.",
+    "rating": 5,
+    "reviewCount": 3,
+    "reviewsOnListing": true,
+    "reviewHighlights": [
+      "Reviewers praised Marie and Martin as welcoming hosts and said the farm work was explained clearly and was not difficult.",
+      "One reviewer said work hours and weekly time off were well respected and the room was comfortable.",
+      "Another noted the farm is a short bus ride from Westport."
+    ]
+  },
+
+  "103647": {
+    "excerpt": "Our garden is completely chemical-free, and we bake our own bread, cakes, and rolls.",
+    "overview": "An old house with a large chemical-free garden in Stralsund. The hosts bake, keep a cat and sail at weekends when the weather allows.",
+    "work": "20 hours per week. Painting fences and rooms, repairs and garden work, with ample free time.",
+    "lodging": "Private room.",
+    "meals": "Breakfast, lunch and dinner daily. The host asks volunteers to prepare their own meals on days off.",
+    "daysOff": 3,
+    "maximum": "3 weeks",
+    "requirements": [
+      "Intermediate English",
+      "Ages 18–75",
+      "Must be from outside Germany",
+      "Travel insurance"
+    ],
+    "extras": "Fast internet, a workspace, bikes, laundry, drinks and arrival pickup are listed. The host lends a bike and takes volunteers sailing in good weather.",
+    "rating": 5,
+    "reviewCount": 2,
+    "reviewsOnListing": true,
+    "reviewHighlights": [
+      "Both reviewers described generous hosts, shared dinners and plenty of free time to explore Stralsund.",
+      "One reviewer said the hosts lent a bike and gave recommendations for local places."
+    ]
+  },
+
+  "91411": {
+    "excerpt": "BOHO Experience is a beautiful property in the Kockengen farm region of the Netherlands.",
+    "overview": "A wellness property with two short-stay houses, saunas, a canal jetty and individual caravans for volunteers, run as a community.",
+    "work": "25 hours per week, 5 hours over 5 days. Cleaning rental houses, gardening, carpentry, painting and repairs, with days off varying.",
+    "lodging": "Private caravan for each volunteer or couple.",
+    "meals": "All meals are provided. Breakfast and lunch are made from kitchen supplies; one volunteer cooks dinner for the group each night.",
+    "daysOff": 2,
+    "maximum": "6 weeks",
+    "requirements": [
+      "Intermediate English or Dutch",
+      "Ages 21–60"
+    ],
+    "extras": "Fast internet, bikes, laundry, kitchen access, holistic therapies and arrival pickup are listed.",
+    "rating": 5,
+    "reviewCount": 10,
+    "reviewsOnListing": true,
+    "reviewHighlights": [
+      "Reviewers described a welcoming community, shared meals and hours that were agreed and respected.",
+      "One reviewer said the job can be a little heavy for people not used to it; another said several tasks can happen at once.",
+      "One reviewer described a cosy space to sleep in."
+    ]
+  },
+
+  "75048": {
+    "excerpt": "On our farm goats, sheep, cows, horses, chickens, cats, and dogs are waiting to meet you!",
+    "overview": "A family farm in Unterstockstall with goats, sheep, cows, horses and chickens, plus a volunteer guesthouse.",
+    "work": "28 hours per week. Feeding and caring for animals, fencing, stable cleaning, garden work and farm maintenance, often in morning and evening shifts.",
+    "lodging": "Private room or shared dorm in the volunteer guesthouse.",
+    "meals": "Breakfast, lunch and dinner daily.",
+    "daysOff": 2,
+    "maximum": "12 weeks",
+    "requirements": [
+      "Intermediate English or German",
+      "Ages 18–55",
+      "Female volunteers or couples only",
+      "Travel insurance"
+    ],
+    "extras": "Basic internet, bikes, kitchen access and laundry are listed.",
+    "rating": 5,
+    "reviewCount": 43,
+    "reviewsOnListing": true,
+    "reviewHighlights": [
+      "Reviewers said Sonja explains tasks clearly and the work is fair, with free time between morning and evening shifts.",
+      "Several reviewers said the work can be physically demanding.",
+      "The guesthouse was described as well equipped, though one reviewer said the sleeping and cooking house is simple."
+    ]
+  },
+
+  "73644": {
+    "excerpt": "We are a vegan animal sanctuary in the Coimbra region, dedicated to rescuing and caring for abandoned and abused farm animals.",
+    "overview": "A vegan sanctuary near Tábua caring for rescued farm animals. Volunteers live on site with the animals.",
+    "work": "25 hours per week. Feeding animals, cleaning stables, repairs, painting and building projects, usually in two shifts a day.",
+    "lodging": "Shared dorm.",
+    "meals": "Breakfast, lunch and dinner are listed. A reviewer said dinners were provided and groceries were supplied for breakfast and lunch.",
+    "daysOff": 2,
+    "maximum": "8 weeks",
+    "requirements": [
+      "Fluent English",
+      "Ages 20–60",
+      "Vegan food only on site"
+    ],
+    "extras": "Basic internet, kitchen access, laundry and arrival pickup are listed. The €5 daily contribution covers the volunteer's own food and supplies.",
+    "rating": 5,
+    "reviewCount": 45,
+    "reviewsOnListing": true,
+    "reviewHighlights": [
+      "Reviewers described two shifts of about 2 to 2.5 hours a day with long breaks between them.",
+      "One reviewer said dinners were provided and groceries were supplied for breakfast and lunch.",
+      "Another said the shelter can be demanding but the schedule and tasks matched the listing."
+    ]
+  },
+
+  "100916": {
+    "excerpt": "The tasks are to dress our son and give him breakfast, and take him to school.",
+    "overview": "A family home in Alocén where the main help is childcare for three-year-old Nilo, plus housework and meals.",
+    "work": "20 hours per week. School run and childcare, house cleaning and basic meal preparation, with occasional watering or sweeping.",
+    "lodging": "Private room.",
+    "meals": "Breakfast, lunch and dinner daily.",
+    "daysOff": 2,
+    "requirements": [
+      "Beginner Spanish",
+      "Driving licence valid in Spain"
+    ],
+    "extras": "Basic internet, bikes, laundry and kitchen access are listed.",
+    "rating": 5,
+    "reviewCount": 6,
+    "reviewsOnListing": true,
+    "reviewHighlights": [
+      "Reviewers said work hours were respected and the accommodation was comfortable and clean.",
+      "Several reviewers highlighted time with Nilo and meals cooked by María.",
+      "One reviewer described the location as far from town, in nature."
+    ]
+  },
+
+  "89187": {
+    "excerpt": "I live in a large, charming house nestled in a small hamlet in the beautiful French countryside.",
+    "overview": "A large house in the hamlet of Veyrin, 90 km east of Lyon, with an organic garden and a small guest house for pilgrims and holidaymakers.",
+    "work": "20 hours per week. Organic gardening, housekeeping and helping receive guests in the gîte.",
+    "lodging": "Private room.",
+    "meals": "Breakfast, lunch and dinner daily.",
+    "daysOff": 2,
+    "requirements": [
+      "Intermediate English or French",
+      "Non-smokers only",
+      "Travel insurance"
+    ],
+    "extras": "Basic internet, bikes and laundry are listed. The host may be away for part of a stay and introduces volunteers to neighbours.",
+    "rating": 5,
+    "reviewCount": 31,
+    "reviewsOnListing": true,
+    "reviewHighlights": [
+      "Reviewers praised Anne's cooking, the garden produce and afternoons free for biking and exploring.",
+      "One reviewer said Anne had to leave for Paris during the stay; she asked first and arranged neighbours, activities and meals.",
+      "Another described the house as simple and cosy in a remote hamlet."
+    ]
+  },
+
+  "109690": {
+    "excerpt": "Live with a French-Italian couple on a large countryside property in Castel Frentano, just 20 minutes from the sea.",
+    "overview": "A countryside property in Castel Frentano run by a French-Italian couple, about 20 minutes from the sea.",
+    "work": "12 hours per week. Cleaning, cooking, dog walking, animal care, gardening, painting and small projects.",
+    "lodging": "Private room or shared dorm.",
+    "meals": "Breakfast, lunch and dinner daily. The €40 weekly fee is described as help with groceries.",
+    "daysOff": 2,
+    "requirements": [
+      "Beginner English",
+      "Ages 20–46"
+    ],
+    "extras": "Basic internet, bikes, a workspace, language lessons, holistic therapies, drinks and laundry are listed. Electric bikes or a scooter are mentioned in the description.",
+    "rating": 5,
+    "reviewCount": 6,
+    "reviewsOnListing": true,
+    "reviewHighlights": [
+      "Reviewers said the work was light and that hours and days off were as written.",
+      "Several reviewers mentioned beach and mountain trips with the hosts and use of electric bikes.",
+      "One reviewer said they mainly cooked and had little else to do."
+    ]
+  },
+
+  "71397": {
+    "excerpt": "Get involved in our vegetable garden — planting, harvesting, and caring for the land using natural, seasonal methods.",
+    "overview": "A small family homestay in Kastoria with a permaculture vegetable garden.",
+    "work": "20 hours per week, about 4 hours over 5 days. Planting, harvesting, watering, weeding and garden care.",
+    "lodging": "Private room.",
+    "meals": "Breakfast, lunch and dinner daily.",
+    "daysOff": 2,
+    "requirements": [
+      "Fluent English",
+      "Over 20 years old"
+    ],
+    "extras": "Basic internet and laundry are listed.",
+    "rating": 5,
+    "reviewCount": 5,
+    "reviewsOnListing": true,
+    "reviewHighlights": [
+      "Reviewers described the family as welcoming, flexible and good cooks.",
+      "One reviewer wanted more gardening and recommended clarifying activities and physically demanding tasks beforehand.",
+      "Another said tasks were manageable and could be done at your own pace."
+    ]
+  },
+
+  "108862": {
+    "excerpt": "Join us in a beautiful natural setting and experience sustainable living!",
+    "overview": "A rural permaculture project in Općina Topusko with a garden, animals, natural building and cooking over fire.",
+    "work": "25 hours per week. Gardening, animal care, house and kitchen tasks, cooking over fire, and natural building with clay or wood.",
+    "lodging": "Private room in a sauna space, or a tent.",
+    "meals": "Breakfast, lunch and dinner daily.",
+    "daysOff": 2,
+    "requirements": [
+      "Intermediate English or German"
+    ],
+    "extras": "Basic internet, bikes, kitchen access, drinks and arrival pickup are listed. Wi-Fi is switched off at night.",
+    "rating": 5,
+    "reviewCount": 5,
+    "reviewsOnListing": true,
+    "reviewHighlights": [
+      "Reviewers described flexible hours, varied work and food mostly grown on the project.",
+      "One reviewer said not to expect many modern comforts, but praised the nature and animals.",
+      "Another spent time making clay walls and stacking milled boards."
+    ]
   }
 };
